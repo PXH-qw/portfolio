@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧图书馆 - 首页</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .hero {
+            --bg-image: url('images/图书2.jpg');
+            height: 80vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            margin-top: 76px;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            padding: 0 20px;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            animation: fadeIn 1s ease-out;
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            margin-bottom: 2.5rem;
+            animation: fadeIn 1s ease-out 0.3s backwards;
+        }
+
+        .hero .btn {
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+            animation: fadeIn 1s ease-out 0.6s backwards;
+        }
+
+        .features-section {
+            padding: 5rem 0;
+            background-color: #f8f9fa;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-title h2 {
+            font-size: 2.5rem;
+            color: #2c3e50;
+            margin-bottom: 1rem;
+        }
+
+        .section-title p {
+            color: #666;
+            font-size: 1.1rem;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .feature-card .card-body {
+            padding: 2rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            color: #1a73e8;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+
+        .feature-card p {
+            color: #666;
+            margin-bottom: 2rem;
+            flex: 1;
+        }
+
+        .donation-section {
+            padding: 5rem 0;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8eb 100%);
+        }
+
+        .donation-form {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <span class="icon"><i class="fas fa-book-open"></i></span> 智慧图书馆
+            </a>
+            <button class="navbar-toggle">
+                <span class="toggle-icon"></span>
+            </button>
+            <div class="navbar-menu">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="index.html">首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="books.html">图书借阅</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="seats.html">座位预约</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="cafe.html">咖啡休闲</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要内容 -->
+    <div class="page-header hero">
+        <div class="hero-content">
+            <h1>欢迎来到智慧图书馆</h1>
+            <p>探索知识的海洋，开启智慧之旅</p>
+            <a href="books.html" class="btn btn-primary">浏览图书</a>
+        </div>
+    </div>
+
+    <!-- 特色服务 -->
+    <section class="features-section">
+        <div class="container">
+            <div class="section-title">
+                <h2>我们的服务</h2>
+                <p>智慧图书馆提供全方位的阅读和学习体验，满足您的各种需求</p>
+            </div>
+            <div class="grid grid-cols-3">
+                <!-- 图书借阅 -->
+                <div class="feature-card">
+                    <div class="card-body">
+                        <div class="feature-icon">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <h3>图书借阅</h3>
+                        <p>丰富的藏书资源，便捷的借阅流程，让您轻松获取知识源泉</p>
+                        <a href="books.html" class="btn btn-primary mt-auto">立即借阅</a>
+                    </div>
+                </div>
+
+                <!-- 座位预约 -->
+                <div class="feature-card">
+                    <div class="card-body">
+                        <div class="feature-icon">
+                            <i class="fas fa-chair"></i>
+                        </div>
+                        <h3>座位预约</h3>
+                        <p>舒适的学习环境，智能的预约系统，为您提供最佳学习空间</p>
+                        <a href="seats.html" class="btn btn-primary mt-auto">预约座位</a>
+                    </div>
+                </div>
+
+                <!-- 咖啡休闲 -->
+                <div class="feature-card">
+                    <div class="card-body">
+                        <div class="feature-icon">
+                            <i class="fas fa-coffee"></i>
+                        </div>
+                        <h3>咖啡休闲</h3>
+                        <p>香浓的咖啡饮品，舒适的阅读角落，让学习时光更加惬意</p>
+                        <a href="cafe.html" class="btn btn-primary mt-auto">查看菜单</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 图书捐赠部分 -->
+    <section class="donation-section">
+        <div class="container">
+            <div class="section-title">
+                <h2>图书捐赠</h2>
+                <p>您的每一本捐赠都将为图书馆增添一份知识的力量。我们欢迎各类图书的捐赠，让我们一起为知识的传播贡献力量。</p>
+            </div>
+            <div class="card donation-form">
+                <form id="donationForm">
+                    <div class="grid grid-cols-2">
+                        <div class="form-group">
+                            <label for="bookName" class="form-label">书名</label>
+                            <input type="text" class="form-control" id="bookName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="author" class="form-label">作者</label>
+                            <input type="text" class="form-control" id="author" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="isbn" class="form-label">ISBN（可选）</label>
+                        <input type="text" class="form-control" id="isbn">
+                    </div>
+                    <div class="form-group">
+                        <label for="condition" class="form-label">图书状况</label>
+                        <select class="form-control" id="condition" required>
+                            <option value="">请选择</option>
+                            <option value="new">全新</option>
+                            <option value="like-new">九成新</option>
+                            <option value="good">良好</option>
+                            <option value="fair">一般</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="description" class="form-label">图书描述（可选）</label>
+                        <textarea class="form-control" id="description" rows="4" placeholder="请简要描述图书的内容、特点等"></textarea>
+                    </div>
+                    <div class="grid grid-cols-2">
+                        <div class="form-group">
+                            <label for="donorName" class="form-label">捐赠者姓名</label>
+                            <input type="text" class="form-control" id="donorName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="contact" class="form-label">联系方式</label>
+                            <input type="text" class="form-control" id="contact" required placeholder="电话或邮箱">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">提交捐赠</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <script src="js/jquery-3.7.1.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        $(document).ready(function() {
+            // 处理捐赠表单提交
+            $('#donationForm').submit(function(e) {
+                e.preventDefault();
+                
+                // 获取表单数据
+                const formData = {
+                    bookName: $('#bookName').val(),
+                    author: $('#author').val(),
+                    isbn: $('#isbn').val(),
+                    condition: $('#condition').val(),
+                    description: $('#description').val(),
+                    donorName: $('#donorName').val(),
+                    contact: $('#contact').val()
+                };
+                
+                // 显示成功消息
+                const successMsg = $(`
+                    <div class="success-message">
+                        <i class="fas fa-check-circle"></i> 感谢您的捐赠！我们会尽快与您联系。
+                    </div>
+                `);
+                $('body').append(successMsg);
+                
+                // 清空表单
+                this.reset();
+                
+                // 3秒后移除成功消息
+                setTimeout(() => {
+                    successMsg.fadeOut(300, function() {
+                        $(this).remove();
+                    });
+                }, 3000);
+            });
+        });
+    </script>
+</body>
+</html>

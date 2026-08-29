@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>教学内容管理</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+<div class="container-fluid">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">学校系统</a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3" th:text="'欢迎, ' + ${teacher.tname}"></span>
+                <a class="nav-link" href="/logout">退出</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 添加教学内容 Modal -->
+    <div class="modal fade" id="addCourseModal" tabindex="-1" aria-labelledby="addCourseModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addCourseModalLabel">添加教学内容</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addCourseForm">
+                        <div class="mb-3">
+                            <label for="ctitle" class="form-label">标题</label>
+                            <input type="text" class="form-control" id="ctitle" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="ccontent" class="form-label">内容</label>
+                            <textarea class="form-control" id="ccontent" rows="3" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="efile" class="form-label">文件</label>
+                            <input type="text" class="form-control" id="efile">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="saveCourseBtn">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 编辑教学内容 Modal -->
+    <div class="modal fade" id="editCourseModal" tabindex="-1" aria-labelledby="editCourseModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editCourseModalLabel">编辑教学内容</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editCourseForm">
+                        <input type="hidden" id="editCid">
+                        <div class="mb-3">
+                            <label for="editCtitle" class="form-label">标题</label>
+                            <input type="text" class="form-control" id="editCtitle" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editCcontent" class="form-label">内容</label>
+                            <textarea class="form-control" id="editCcontent" rows="3" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editEfile" class="form-label">文件</label>
+                            <input type="text" class="form-control" id="editEfile">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="updateCourseBtn">更新</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="list-group">
+                    <a href="/teacher/dashboard" class="list-group-item list-group-item-action">仪表板</a>
+                    <a href="/teacher/course_manage" class="list-group-item list-group-item-action">课程信息管理</a>
+                    <a href="/teacher/news_manage" class="list-group-item list-group-item-action">技术动态管理</a>
+                    <a href="/teacher/teacher_manage" class="list-group-item list-group-item-action">教师信息管理</a>
+                    <a href="/teacher/student_manage" class="list-group-item list-group-item-action">学生信息管理</a>
+                    <a href="/teacher/teaching_manage" class="list-group-item list-group-item-action active">教学内容管理</a>
+                    <a href="/teacher/experiment_manage" class="list-group-item list-group-item-action">实验内容管理</a>
+                    <a href="/teacher/com_manage" class="list-group-item list-group-item-action">互动交流管理</a>
+                </div>
+            </div>
+            <div class="col-md-9">
+                <h2>教学内容管理</h2>
+                <div class="card">
+                    <div class="card-header">
+                        教学内容列表
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-3">
+                            <h5>教学内容列表</h5>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCourseModal">添加教学内容</button>
+                        </div>
+                        
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>标题</th>
+                                    <th>内容</th>
+                                    <th>文件</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="course : ${courses}">
+                                    <td th:text="${course.cid}"></td>
+                                    <td th:text="${course.ctitle}"></td>
+                                    <td th:text="${course.ccontent}"></td>
+                                    <td th:text="${course.efile}"></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary edit-btn" 
+                                                th:data-id="${course.cid}"
+                                                th:data-title="${course.ctitle}"
+                                                th:data-content="${course.ccontent}"
+                                                th:data-file="${course.efile}">编辑</button>
+                                        <button class="btn btn-sm btn-outline-danger delete-btn" th:data-id="${course.cid}">删除</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // 添加教学内容
+    document.getElementById('saveCourseBtn').addEventListener('click', function() {
+        const course = {
+            ctitle: document.getElementById('ctitle').value,
+            ccontent: document.getElementById('ccontent').value,
+            efile: document.getElementById('efile').value
+        };
+
+        fetch('/teacher/teaching_manage/add', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(course)
+        })
+        .then(response => response.text())
+        .then(data => {
+            if (data === 'success') {
+                alert('添加成功！');
+                location.reload();
+            } else {
+                alert('添加失败，请重试');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('添加失败，请重试');
+        });
+    });
+
+    // 编辑教学内容 - 填充模态框
+    document.querySelectorAll('.edit-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const id = this.getAttribute('data-id');
+            const title = this.getAttribute('data-title');
+            const content = this.getAttribute('data-content');
+            const file = this.getAttribute('data-file');
+            
+            document.getElementById('editCid').value = id;
+            document.getElementById('editCtitle').value = title;
+            document.getElementById('editCcontent').value = content;
+            document.getElementById('editEfile').value = file;
+            
+            // 显示模态框
+            var editModal = new bootstrap.Modal(document.getElementById('editCourseModal'));
+            editModal.show();
+        });
+    });
+
+    // 更新教学内容
+    document.getElementById('updateCourseBtn').addEventListener('click', function() {
+        const course = {
+            cid: document.getElementById('editCid').value,
+            ctitle: document.getElementById('editCtitle').value,
+            ccontent: document.getElementById('editCcontent').value,
+            efile: document.getElementById('editEfile').value
+        };
+
+        fetch('/teacher/teaching_manage/update', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(course)
+        })
+        .then(response => response.text())
+        .then(data => {
+            if (data === 'success') {
+                alert('更新成功！');
+                location.reload();
+            } else {
+                alert('更新失败，请重试');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('更新失败，请重试');
+        });
+    });
+
+    // 删除教学内容
+    document.querySelectorAll('.delete-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const id = this.getAttribute('data-id');
+            
+            if (confirm('确定要删除这个教学内容吗？')) {
+                fetch(`/teacher/teaching_manage/delete/${id}`, {
+                    method: 'POST'
+                })
+                .then(response => response.text())
+                .then(data => {
+                    if (data === 'success') {
+                        alert('删除成功！');
+                        location.reload();
+                    } else {
+                        alert('删除失败，请重试');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('删除失败，请重试');
+                });
+            }
+        });
+    });
+</script>
+</body>
+</html>

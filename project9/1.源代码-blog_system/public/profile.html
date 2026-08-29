@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>个人资料 - 简易博客</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+    <style>
+      .notification-badge {
+        position: relative;
+      }
+      
+      .badge {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        background: red;
+        color: white;
+        border-radius: 50%;
+        width: 18px;
+        height: 18px;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      
+      .section {
+        margin-bottom: 24px;
+      }
+      
+      .form-group {
+        margin-bottom: 16px;
+      }
+      
+      .form-group label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 500;
+      }
+      
+      .form-group input, .form-group select, .form-group textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+      }
+      
+      .notification-item {
+        padding: 12px;
+        border-bottom: 1px solid #eee;
+      }
+      
+      .notification-item.unread {
+        background: #f0f8ff;
+      }
+      
+      .notification-title {
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+      
+      .notification-time {
+        font-size: 12px;
+        color: #666;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="inner">
+        <div class="brand">
+          <span class="logo"></span>
+          <h1>简易博客</h1>
+        </div>
+        <nav class="nav">
+          <a href="/index.html">返回首页</a>
+          <span id="userInfo" style="margin-left: 12px; color: var(--muted)">未登录</span>
+          <a id="linkMessages" href="/messages.html" style="margin-left: 12px" class="notification-badge">
+            消息
+            <span id="messageBadge" class="badge" style="display: none;">0</span>
+          </a>
+          <a id="linkProfile" href="/profile.html" style="margin-left: 12px">个人资料</a>
+          <a id="linkAdmin" href="/admin.html" style="margin-left: 12px; display: none;">管理员</a>
+          <a id="linkLogout" href="#" style="display: none; margin-left: 12px">退出</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="card">
+        <h2>个人资料</h2>
+        
+        <div class="section">
+          <h3>基本信息</h3>
+          <form id="profileForm">
+            <div class="form-group">
+              <label for="username">用户名</label>
+              <input type="text" id="username" readonly />
+            </div>
+            
+            <div class="form-group">
+              <label for="role">角色</label>
+              <input type="text" id="role" readonly />
+            </div>
+            
+            <div class="form-group">
+              <label for="createdAt">注册时间</label>
+              <input type="text" id="createdAt" readonly />
+            </div>
+          </form>
+        </div>
+        
+        <div class="section">
+          <h3>修改密码</h3>
+          <form id="passwordForm">
+            <div class="form-group">
+              <label for="currentPassword">当前密码</label>
+              <input type="password" id="currentPassword" required />
+            </div>
+            
+            <div class="form-group">
+              <label for="newPassword">新密码</label>
+              <input type="password" id="newPassword" required />
+            </div>
+            
+            <div class="form-group">
+              <label for="confirmPassword">确认新密码</label>
+              <input type="password" id="confirmPassword" required />
+            </div>
+            
+            <button type="submit">更新密码</button>
+          </form>
+        </div>
+        
+        <div class="section">
+          <h3>角色变更申请</h3>
+          <form id="roleRequestForm">
+            <div class="form-group">
+              <label for="requestRole">申请角色</label>
+              <select id="requestRole">
+                <option value="读者">读者</option>
+                <option value="作者">作者</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="requestReason">申请理由</label>
+              <textarea id="requestReason" rows="4"></textarea>
+            </div>
+            
+            <button type="submit">提交申请</button>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <footer>简易博客 • 演示用途</footer>
+
+    <script>
+      function logout() {
+        localStorage.removeItem("token");
+        location.reload();
+      }
+
+      function renderAuthControls(profile) {
+        const userInfo = document.getElementById("userInfo");
+        const linkLogout = document.getElementById("linkLogout");
+        const linkMessages = document.getElementById("linkMessages");
+        const linkAdmin = document.getElementById("linkAdmin");
+        const messageBadge = document.getElementById("messageBadge");
+        
+        if (profile) {
+          userInfo.textContent = profile.username + " (" + profile.role + ")";
+          linkLogout.style.display = "inline";
+          linkMessages.style.display = "inline";
+          
+          // 管理员显示管理员面板链接
+          if (profile.role === "管理员") {
+            linkAdmin.style.display = "inline";
+          } else {
+            linkAdmin.style.display = "none";
+          }
+          
+          // 检查未读消息
+          checkUnreadMessages(profile);
+        } else {
+          userInfo.textContent = "未登录";
+          linkLogout.style.display = "none";
+          linkMessages.style.display = "none";
+          linkAdmin.style.display = "none";
+        }
+        linkLogout.addEventListener("click", (e) => {
+          e.preventDefault();
+          logout();
+        });
+      }
+
+      async function loadProfile() {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          location.href = "/login.html";
+          return;
+        }
+        
+        try {
+          const r = await fetch("/api/profile", {
+            headers: { Authorization: "Bearer " + token },
+          });
+          
+          if (!r.ok) {
+            location.href = "/login.html";
+            return;
+          }
+          
+          const profile = await r.json();
+          renderAuthControls(profile);
+          
+          // 填充用户信息
+          document.getElementById("username").value = profile.username;
+          document.getElementById("role").value = profile.role;
+          document.getElementById("createdAt").value = new Date(profile.created_at).toLocaleString();
+        } catch (e) {
+          console.error(e);
+          location.href = "/login.html";
+        }
+      }
+
+      async function checkUnreadMessages(profile) {
+        const token = localStorage.getItem("token");
+        if (!token) return;
+        
+        try {
+          const r = await fetch("/api/notifications", {
+            headers: { Authorization: "Bearer " + token },
+          });
+          
+          if (!r.ok) return;
+          
+          const notifications = await r.json();
+          const unreadCount = notifications.filter(n => !n.is_read).length;
+          
+          const messageBadge = document.getElementById("messageBadge");
+          if (unreadCount > 0) {
+            // 显示未读消息数量，超过99显示为99+
+            if (unreadCount > 99) {
+              messageBadge.textContent = "99+";
+            } else {
+              messageBadge.textContent = unreadCount;
+            }
+            messageBadge.style.display = "flex";
+          } else {
+            messageBadge.style.display = "none";
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      // 修改密码
+      document.getElementById("passwordForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        
+        const token = localStorage.getItem("token");
+        if (!token) {
+          location.href = "/login.html";
+          return;
+        }
+        
+        const currentPassword = document.getElementById("currentPassword").value;
+        const newPassword = document.getElementById("newPassword").value;
+        const confirmPassword = document.getElementById("confirmPassword").value;
+        
+        if (newPassword !== confirmPassword) {
+          alert("新密码与确认密码不一致");
+          return;
+        }
+        
+        if (newPassword.length < 6) {
+          alert("密码长度不能少于6位");
+          return;
+        }
+        
+        try {
+          const r = await fetch("/api/change-password", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + token,
+            },
+            body: JSON.stringify({ currentPassword, newPassword }),
+          });
+          
+          const data = await r.json();
+          
+          if (!r.ok) {
+            alert(data.message || "密码修改失败");
+            return;
+          }
+          
+          alert("密码修改成功");
+          document.getElementById("passwordForm").reset();
+        } catch (e) {
+          console.error(e);
+          alert("密码修改失败");
+        }
+      });
+
+      // 角色变更申请
+      document.getElementById("roleRequestForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        
+        const token = localStorage.getItem("token");
+        if (!token) {
+          location.href = "/login.html";
+          return;
+        }
+        
+        const requestRole = document.getElementById("requestRole").value;
+        const requestReason = document.getElementById("requestReason").value;
+        
+        try {
+          const r = await fetch("/api/role-request", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + token,
+            },
+            body: JSON.stringify({ requestRole, requestReason }),
+          });
+          
+          const data = await r.json();
+          
+          if (!r.ok) {
+            alert(data.message || "申请提交失败");
+            return;
+          }
+          
+          alert("申请已提交");
+          document.getElementById("roleRequestForm").reset();
+        } catch (e) {
+          console.error(e);
+          alert("申请提交失败");
+        }
+      });
+
+      loadProfile();
+    </script>
+  </body>
+</html>

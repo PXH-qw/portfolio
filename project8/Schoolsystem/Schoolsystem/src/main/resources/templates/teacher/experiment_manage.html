@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>实验内容管理</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+<div class="container-fluid">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">学校系统</a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3" th:text="'欢迎, ' + ${teacher.tname}"></span>
+                <a class="nav-link" href="/logout">退出</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 添加实验内容 Modal -->
+    <div class="modal fade" id="addExperimentModal" tabindex="-1" aria-labelledby="addExperimentModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addExperimentModalLabel">添加实验内容</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addExperimentForm">
+                        <div class="mb-3">
+                            <label for="etitle" class="form-label">标题</label>
+                            <input type="text" class="form-control" id="etitle" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="econtent" class="form-label">内容</label>
+                            <textarea class="form-control" id="econtent" rows="3" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="efile" class="form-label">文件</label>
+                            <input type="text" class="form-control" id="efile">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="saveExperimentBtn">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 编辑实验内容 Modal -->
+    <div class="modal fade" id="editExperimentModal" tabindex="-1" aria-labelledby="editExperimentModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editExperimentModalLabel">编辑实验内容</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editExperimentForm">
+                        <input type="hidden" id="editEid">
+                        <div class="mb-3">
+                            <label for="editEtitle" class="form-label">标题</label>
+                            <input type="text" class="form-control" id="editEtitle" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editEcontent" class="form-label">内容</label>
+                            <textarea class="form-control" id="editEcontent" rows="3" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editEfile" class="form-label">文件</label>
+                            <input type="text" class="form-control" id="editEfile">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="updateExperimentBtn">更新</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="list-group">
+                    <a href="/teacher/dashboard" class="list-group-item list-group-item-action">仪表板</a>
+                    <a href="/teacher/course_manage" class="list-group-item list-group-item-action">课程信息管理</a>
+                    <a href="/teacher/news_manage" class="list-group-item list-group-item-action">技术动态管理</a>
+                    <a href="/teacher/teacher_manage" class="list-group-item list-group-item-action">教师信息管理</a>
+                    <a href="/teacher/student_manage" class="list-group-item list-group-item-action">学生信息管理</a>
+                    <a href="/teacher/teaching_manage" class="list-group-item list-group-item-action">教学内容管理</a>
+                    <a href="/teacher/experiment_manage" class="list-group-item list-group-item-action active">实验内容管理</a>
+                    <a href="/teacher/com_manage" class="list-group-item list-group-item-action">互动交流管理</a>
+                </div>
+            </div>
+            <div class="col-md-9">
+                <h2>实验内容管理</h2>
+                <div class="card">
+                    <div class="card-header">
+                        实验内容列表
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-3">
+                            <h5>实验内容列表</h5>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addExperimentModal">添加实验内容</button>
+                        </div>
+                        
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>标题</th>
+                                    <th>内容</th>
+                                    <th>文件</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="experiment : ${experiments}">
+                                    <td th:text="${experiment.eid}"></td>
+                                    <td th:text="${experiment.etitle}"></td>
+                                    <td th:text="${experiment.econtent}"></td>
+                                    <td th:text="${experiment.efile}"></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary edit-btn" 
+                                                th:data-id="${experiment.eid}"
+                                                th:data-title="${experiment.etitle}"
+                                                th:data-content="${experiment.econtent}"
+                                                th:data-file="${experiment.efile}">编辑</button>
+                                        <button class="btn btn-sm btn-outline-danger delete-btn" th:data-id="${experiment.eid}">删除</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // 添加实验内容
+    document.getElementById('saveExperimentBtn').addEventListener('click', function() {
+        const experiment = {
+            etitle: document.getElementById('etitle').value,
+            econtent: document.getElementById('econtent').value,
+            efile: document.getElementById('efile').value
+        };
+
+        fetch('/teacher/experiment_manage/add', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(experiment)
+        })
+        .then(response => response.text())
+        .then(data => {
+            if (data === 'success') {
+                alert('添加成功！');
+                location.reload();
+            } else {
+                alert('添加失败，请重试');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('添加失败，请重试');
+        });
+    });
+
+    // 编辑实验内容 - 填充模态框
+    document.querySelectorAll('.edit-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const id = this.getAttribute('data-id');
+            const title = this.getAttribute('data-title');
+            const content = this.getAttribute('data-content');
+            const file = this.getAttribute('data-file');
+            
+            document.getElementById('editEid').value = id;
+            document.getElementById('editEtitle').value = title;
+            document.getElementById('editEcontent').value = content;
+            document.getElementById('editEfile').value = file;
+            
+            // 显示模态框
+            var editModal = new bootstrap.Modal(document.getElementById('editExperimentModal'));
+            editModal.show();
+        });
+    });
+
+    // 更新实验内容
+    document.getElementById('updateExperimentBtn').addEventListener('click', function() {
+        const experiment = {
+            eid: document.getElementById('editEid').value,
+            etitle: document.getElementById('editEtitle').value,
+            econtent: document.getElementById('editEcontent').value,
+            efile: document.getElementById('editEfile').value
+        };
+
+        fetch('/teacher/experiment_manage/update', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(experiment)
+        })
+        .then(response => response.text())
+        .then(data => {
+            if (data === 'success') {
+                alert('更新成功！');
+                location.reload();
+            } else {
+                alert('更新失败，请重试');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('更新失败，请重试');
+        });
+    });
+
+    // 删除实验内容
+    document.querySelectorAll('.delete-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const id = this.getAttribute('data-id');
+            
+            if (confirm('确定要删除这个实验内容吗？')) {
+                fetch(`/teacher/experiment_manage/delete/${id}`, {
+                    method: 'POST'
+                })
+                .then(response => response.text())
+                .then(data => {
+                    if (data === 'success') {
+                        alert('删除成功！');
+                        location.reload();
+                    } else {
+                        alert('删除失败，请重试');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('删除失败，请重试');
+                });
+            }
+        });
+    });
+</script>
+</body>
+</html>

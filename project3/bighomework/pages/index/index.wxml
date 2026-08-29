@@ -1,0 +1,69 @@
+<!--index.wxml-->
+<view class="container">
+  <view class="city-selector">
+    <picker bindchange="onCityChange" value="{{currentCityIndex}}" range="{{cities}}">
+      <view class="picker">
+        {{cities[currentCityIndex]}} ▼
+      </view>
+    </picker>
+    <button class="location-button" bindtap="getLocationAndWeather">
+      <text>📌 定位</text>
+    </button>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading">
+    <text>⏳ 正在加载天气数据...</text>
+  </view>
+
+  <view wx:else class="weather-container">
+    <view class="current-weather">
+      <view class="temperature">
+        <text>{{currentWeather.icon}} {{currentWeather.temperature}}°C</text>
+      </view>
+      <view class="condition">
+        <text>{{currentWeather.condition}}</text>
+      </view>
+      <view class="extra-info">
+        <view class="info-item">
+          <text>💧 湿度: {{currentWeather.humidity}}%</text>
+        </view>
+        <view class="info-item">
+          <text>💨 风速: {{currentWeather.windSpeed}} m/s</text>
+        </view>
+        <view class="info-item">
+          <text>🔽 气压: {{currentWeather.pressure}} hPa</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="forecast-title">
+      <text>未来5天预报</text>
+    </view>
+    
+    <swiper indicator-dots="{{true}}" indicator-color="#ddd" indicator-active-color="#4A90E2" 
+            autoplay="true" interval="2000" duration="500" circular="true" 
+            class="forecast-swiper">
+      <block wx:for="{{forecast}}" wx:key="index">
+        <swiper-item>
+          <view class="forecast-item">
+            <view class="forecast-day">{{item.day}}</view>
+            <view class="forecast-date">{{item.date}}</view>
+            <view class="forecast-icon">{{item.icon}}</view>
+            <view class="forecast-condition">{{item.condition}}</view>
+            <view class="forecast-temp">{{item.low}}° ~ {{item.high}}°</view>
+          </view>
+        </swiper-item>
+      </block>
+    </swiper>
+  </view>
+  
+  <view class="function-buttons">
+    <button class="share-button" open-type="share">分享天气</button>
+    
+    <button class="clear-cache-button" bindtap="clearCache">清除缓存</button>
+  </view>
+  
+  <view class="about-section">
+    <button class="about-button" bindtap="navigateToAbout">关于我们</button>
+  </view>
+</view>

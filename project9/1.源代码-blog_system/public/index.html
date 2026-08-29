@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>简易博客 - 首页</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+    <style>
+      .notification-badge {
+        position: relative;
+      }
+      
+      .badge {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        background: red;
+        color: white;
+        border-radius: 50%;
+        width: 18px;
+        height: 18px;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="inner">
+        <div class="brand">
+          <span class="logo"></span>
+          <h1>简易博客</h1>
+        </div>
+        <nav class="nav">
+          <span id="userInfo">未登录</span>
+          <a
+            id="linkCreateArticle"
+            href="/create-article.html"
+            style="display: none; margin-left: 12px"
+            >写文章</a
+          >
+          <a id="linkMessages" href="/messages.html" style="margin-left: 12px; display: none;" class="notification-badge">
+            消息
+            <span id="messageBadge" class="badge" style="display: none;">0</span>
+          </a>
+          <a id="linkProfile" href="/profile.html" style="margin-left: 12px; display: none;">个人资料</a>
+          <a id="linkAdmin" href="/admin.html" style="margin-left: 12px; display: none;">管理员</a>
+          <a id="linkLogin" href="/login.html" style="margin-left: 12px">登录</a>
+          <a id="linkLogout" href="#" style="display: none; margin-left: 12px"
+            >退出</a
+          >
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="card">
+        <h2>文章列表</h2>
+        <!-- 搜索栏 -->
+        <div style="margin-bottom: 16px; display: flex; gap: 8px;">
+          <input type="text" id="searchInput" placeholder="搜索文章标题或作者..." style="flex: 1; padding: 8px;" />
+          <button id="searchBtn">搜索</button>
+          <button id="clearBtn" class="secondary">清除</button>
+        </div>
+        
+        <table id="articlesTable">
+          <thead>
+            <tr>
+              <th>标题</th>
+              <th>作者</th>
+              <th>发布时间</th>
+              <th>浏览量</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+          "
+        >
+          <div
+            id="paginationControls"
+            style="display: flex; align-items: center; gap: 8px"
+          >
+            <button id="btnPrev" class="secondary">上一页</button>
+            <span id="pageInfo">第 <strong id="curPage">1</strong> 页</span>
+            <!-- numbered page buttons removed; use Prev/Next -->
+            <button id="btnNext" class="secondary">下一页</button>
+          </div>
+          <div>
+            <label style="color: var(--muted); font-size: 13px"
+              >每页显示：</label
+            >
+            <select id="selectLimit">
+              <option>5</option>
+              <option>10</option>
+              <option>20</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer>简易博客 • 演示用途</footer>
+
+    <script>
+      function logout() {
+        localStorage.removeItem("token");
+        location.reload();
+      }
+
+      function renderAuthControls(profile) {
+        const userInfo = document.getElementById("userInfo");
+        const linkLogin = document.getElementById("linkLogin");
+        const linkLogout = document.getElementById("linkLogout");
+        const linkCreateArticle = document.getElementById("linkCreateArticle");
+        const linkMessages = document.getElementById("linkMessages");
+        const linkProfile = document.getElementById("linkProfile");
+        const linkAdmin = document.getElementById("linkAdmin");
+        const messageBadge = document.getElementById("messageBadge");
+        
+        if (profile) {
+          userInfo.textContent = profile.username + " (" + profile.role + ")";
+          linkLogin.style.display = "none";
+          linkLogout.style.display = "inline";
+          linkMessages.style.display = "inline";
+          linkProfile.style.display = "inline";
+          
+          // 只有作者角色才显示"写文章"链接
+          if (profile.role === "作者") {
+            linkCreateArticle.style.display = "inline";
+          } else {
+            linkCreateArticle.style.display = "none";
+          }
+          
+          // 管理员显示管理员面板链接
+          if (profile.role === "管理员") {
+            linkAdmin.style.display = "inline";
+          } else {
+            linkAdmin.style.display = "none";
+          }
+          
+          // 检查未读消息
+          checkUnreadMessages(profile);
+        } else {
+          userInfo.textContent = "未登录";
+          linkLogin.style.display = "inline";
+          linkLogout.style.display = "none";
+          linkCreateArticle.style.display = "none";
+          linkMessages.style.display = "none";
+          linkProfile.style.display = "none";
+          linkAdmin.style.display = "none";
+        }
+        linkLogout.addEventListener("click", (e) => {
+          e.preventDefault();
+          logout();
+        });
+      }
+
+      async function checkUnreadMessages(profile) {
+        const token = localStorage.getItem("token");
+        if (!token) return;
+        
+        try {
+          const r = await fetch("/api/notifications", {
+            headers: { Authorization: "Bearer " + token },
+          });
+          
+          if (!r.ok) return;
+          
+          const notifications = await r.json();
+          const unreadCount = notifications.filter(n => !n.is_read).length;
+          
+          const messageBadge = document.getElementById("messageBadge");
+          if (unreadCount > 0) {
+            // 显示未读消息数量，超过99显示为99+
+            if (unreadCount > 99) {
+              messageBadge.textContent = "99+";
+            } else {
+              messageBadge.textContent = unreadCount;
+            }
+            messageBadge.style.display = "flex";
+          } else {
+            messageBadge.style.display = "none";
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      let currentPage = 1;
+      let pageSize = parseInt(
+        document.getElementById("selectLimit").value || "5"
+      );
+      let totalPages = 1;
+      let totalItems = 0;
+      let currentSearch = "";
+
+      async function loadProfile() {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          renderAuthControls(null);
+          return;
+        }
+        try {
+          const r = await fetch("/api/profile", {
+            headers: { Authorization: "Bearer " + token },
+          });
+          if (!r.ok) {
+            renderAuthControls(null);
+            return;
+          }
+          const data = await r.json();
+          renderAuthControls(data);
+        } catch (e) {
+          renderAuthControls(null);
+        }
+      }
+
+      async function loadArticles(page = 1, search = "") {
+        pageSize = parseInt(
+          document.getElementById("selectLimit").value || "5"
+        );
+        try {
+          let url = `/api/articles?page=${page}&limit=${pageSize}`;
+          if (search) {
+            url += `&search=${encodeURIComponent(search)}`;
+          }
+          
+          const r = await fetch(url);
+          if (!r.ok) return;
+          const data = await r.json();
+          const tbody = document.querySelector("#articlesTable tbody");
+          tbody.innerHTML = "";
+          data.articles.forEach((a) => {
+            const tr = document.createElement("tr");
+            // show fixed-size image box + text
+            const imgUrl = `https://picsum.photos/seed/${a.id}/480/320`;
+            tr.innerHTML = `
+              <td>
+                <div class="article-main">
+                  <div class="article-image" style="background-image: url('${imgUrl}')"></div>
+                  <div class="article-body">
+                    <div class="article-title"><a href="/article.html?id=${
+                      a.id
+                    }">${a.title}</a></div>
+                    <div class="article-meta">${a.author} • ${new Date(
+              a.created_at
+            ).toLocaleString()} • 浏览 ${a.views}</div>
+                    <div class="article-content">${a.excerpt || ""}...</div>
+                  </div>
+                </div>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+          currentPage = data.page || page;
+          totalPages = data.totalPages || 1;
+          totalItems = data.total || 0;
+          currentSearch = data.search || "";
+          
+          // 更新搜索框的值
+          document.getElementById("searchInput").value = currentSearch;
+          
+          const pageInfoEl = document.getElementById("pageInfo");
+          pageInfoEl.innerHTML = `第 <strong id="curPage">${currentPage}</strong> / ${totalPages} 页（共 ${totalItems} 条）`;
+          document.getElementById("btnPrev").disabled = currentPage <= 1;
+          document.getElementById("btnNext").disabled =
+            currentPage >= totalPages;
+          // numbered page buttons removed — navigation uses Prev/Next only
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      document.getElementById("btnPrev").addEventListener("click", () => {
+        const target = Math.max(1, (currentPage || 1) - 1);
+        if (target !== currentPage) loadArticles(target, currentSearch);
+      });
+      document.getElementById("btnNext").addEventListener("click", () => {
+        const target = Math.min(totalPages || 1, (currentPage || 1) + 1);
+        if (target !== currentPage) loadArticles(target, currentSearch);
+      });
+      document.getElementById("selectLimit").addEventListener("change", () => {
+        loadArticles(1, currentSearch);
+      });
+      
+      // 搜索功能
+      document.getElementById("searchBtn").addEventListener("click", () => {
+        const search = document.getElementById("searchInput").value.trim();
+        loadArticles(1, search);
+      });
+      
+      // 回车搜索
+      document.getElementById("searchInput").addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+          const search = document.getElementById("searchInput").value.trim();
+          loadArticles(1, search);
+        }
+      });
+      
+      // 清除搜索
+      document.getElementById("clearBtn").addEventListener("click", () => {
+        document.getElementById("searchInput").value = "";
+        loadArticles(1, "");
+      });
+
+      // 定期检查未读消息
+      setInterval(() => {
+        const token = localStorage.getItem("token");
+        if (token) {
+          loadProfile(); // 这会触发未读消息检查
+        }
+      }, 30000); // 每30秒检查一次
+
+      loadProfile();
+      loadArticles();
+    </script>
+  </body>
+</html>

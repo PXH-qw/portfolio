@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>学生信息管理</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+<div class="container-fluid">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">学校系统</a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3" th:text="'欢迎, ' + ${teacher.tname}"></span>
+                <a class="nav-link" href="/logout">退出</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 添加学生 Modal -->
+    <div class="modal fade" id="addStudentModal" tabindex="-1" aria-labelledby="addStudentModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addStudentModalLabel">添加学生</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addStudentForm">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">姓名</label>
+                            <input type="text" class="form-control" id="username" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="userno" class="form-label">学号</label>
+                            <input type="text" class="form-control" id="userno" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="usersex" class="form-label">性别</label>
+                            <select class="form-control" id="usersex" required>
+                                <option value="男">男</option>
+                                <option value="女">女</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="classname" class="form-label">班级</label>
+                            <input type="text" class="form-control" id="classname" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="upassword" class="form-label">密码</label>
+                            <input type="password" class="form-control" id="upassword" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="saveStudentBtn">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 编辑学生 Modal -->
+    <div class="modal fade" id="editStudentModal" tabindex="-1" aria-labelledby="editStudentModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editStudentModalLabel">编辑学生</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editStudentForm">
+                        <input type="hidden" id="editUid">
+                        <div class="mb-3">
+                            <label for="editUsername" class="form-label">姓名</label>
+                            <input type="text" class="form-control" id="editUsername" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editUserno" class="form-label">学号</label>
+                            <input type="text" class="form-control" id="editUserno" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editUsersex" class="form-label">性别</label>
+                            <select class="form-control" id="editUsersex" required>
+                                <option value="男">男</option>
+                                <option value="女">女</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editClassname" class="form-label">班级</label>
+                            <input type="text" class="form-control" id="editClassname" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editUpassword" class="form-label">密码</label>
+                            <input type="password" class="form-control" id="editUpassword">
+                            <div class="form-text">留空则不修改密码</div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="updateStudentBtn">更新</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="list-group">
+                    <a href="/teacher/dashboard" class="list-group-item list-group-item-action">仪表板</a>
+                    <a href="/teacher/course_manage" class="list-group-item list-group-item-action">课程信息管理</a>
+                    <a href="/teacher/news_manage" class="list-group-item list-group-item-action">技术动态管理</a>
+                    <a href="/teacher/teacher_manage" class="list-group-item list-group-item-action">教师信息管理</a>
+                    <a href="/teacher/student_manage" class="list-group-item list-group-item-action active">学生信息管理</a>
+                    <a href="/teacher/teaching_manage" class="list-group-item list-group-item-action">教学内容管理</a>
+                    <a href="/teacher/experiment_manage" class="list-group-item list-group-item-action">实验内容管理</a>
+                    <a href="/teacher/com_manage" class="list-group-item list-group-item-action">互动交流管理</a>
+                </div>
+            </div>
+            <div class="col-md-9">
+                <h2>学生信息管理</h2>
+                <div class="card">
+                    <div class="card-header">
+                        学生信息列表
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-3">
+                            <h5>学生信息列表</h5>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addStudentModal">添加学生</button>
+                        </div>
+                        
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>姓名</th>
+                                    <th>学号</th>
+                                    <th>性别</th>
+                                    <th>班级</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="student : ${students}">
+                                    <td th:text="${student.uid}"></td>
+                                    <td th:text="${student.username}"></td>
+                                    <td th:text="${student.userno}"></td>
+                                    <td th:text="${student.usersex}"></td>
+                                    <td th:text="${student.classname}"></td>
+                                    <td th:text="${student.checkedok == 1 ? '已审核' : '未审核'}"></td>
+                                    <td>
+                                        <button th:if="${student.checkedok == 0}" class="btn btn-sm btn-success approve-btn" th:data-id="${student.uid}">审核通过</button>
+                                        <button th:if="${student.checkedok == 1}" class="btn btn-sm btn-warning reject-btn" th:data-id="${student.uid}">取消审核</button>
+                                        <button class="btn btn-sm btn-outline-primary edit-btn" 
+                                                th:data-id="${student.uid}"
+                                                th:data-name="${student.username}"
+                                                th:data-no="${student.userno}"
+                                                th:data-sex="${student.usersex}"
+                                                th:data-class="${student.classname}">编辑</button>
+                                        <button class="btn btn-sm btn-outline-danger delete-btn" th:data-id="${student.uid}">删除</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // 审核通过按钮事件
+    document.querySelectorAll('.approve-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const studentId = this.getAttribute('data-id');
+            if (confirm('确定要审核通过该学生吗？')) {
+                fetch(`/teacher/student_manage/approve/${studentId}`, {
+                    method: 'POST'
+                })
+                .then(response => response.text())
+                .then(data => {
+                    if (data === 'success') {
+                        alert('审核通过成功！');
+                        location.reload();
+                    } else {
+                        alert('操作失败，请重试');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('操作失败，请重试');
+                });
+            }
+        });
+    });
+
+    // 取消审核按钮事件
+    document.querySelectorAll('.reject-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const studentId = this.getAttribute('data-id');
+            if (confirm('确定要取消该学生的审核吗？')) {
+                fetch(`/teacher/student_manage/reject/${studentId}`, {
+                    method: 'POST'
+                })
+                .then(response => response.text())
+                .then(data => {
+                    if (data === 'success') {
+                        alert('取消审核成功！');
+                        location.reload();
+                    } else {
+                        alert('操作失败，请重试');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('操作失败，请重试');
+                });
+            }
+        });
+    });
+
+    // 添加学生
+    document.getElementById('saveStudentBtn').addEventListener('click', function() {
+        const student = {
+            username: document.getElementById('username').value,
+            userno: document.getElementById('userno').value,
+            usersex: document.getElementById('usersex').value,
+            classname: document.getElementById('classname').value,
+            userpassword: document.getElementById('upassword').value,
+            checkedok: 0 // 默认未审核
+        };
+
+        fetch('/teacher/student_manage/add', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(student)
+        })
+        .then(response => response.text())
+        .then(data => {
+            if (data === 'success') {
+                alert('添加成功！');
+                location.reload();
+            } else {
+                alert('添加失败，请重试');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('添加失败，请重试');
+        });
+    });
+
+    // 编辑学生信息 - 填充模态框
+    document.querySelectorAll('.edit-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const id = this.getAttribute('data-id');
+            const name = this.getAttribute('data-name');
+            const no = this.getAttribute('data-no');
+            const sex = this.getAttribute('data-sex');
+            const className = this.getAttribute('data-class');
+            
+            document.getElementById('editUid').value = id;
+            document.getElementById('editUsername').value = name;
+            document.getElementById('editUserno').value = no;
+            document.getElementById('editUsersex').value = sex;
+            document.getElementById('editClassname').value = className;
+            
+            // 显示模态框
+            var editModal = new bootstrap.Modal(document.getElementById('editStudentModal'));
+            editModal.show();
+        });
+    });
+
+    // 更新学生信息
+    document.getElementById('updateStudentBtn').addEventListener('click', function() {
+        const student = {
+            uid: document.getElementById('editUid').value,
+            username: document.getElementById('editUsername').value,
+            userno: document.getElementById('editUserno').value,
+            usersex: document.getElementById('editUsersex').value,
+            classname: document.getElementById('editClassname').value
+        };
+        
+        // 如果密码字段不为空，则添加到请求中
+        const password = document.getElementById('editUpassword').value;
+        if (password) {
+            student.userpassword = password;
+        }
+
+        fetch('/teacher/student_manage/update', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(student)
+        })
+        .then(response => response.text())
+        .then(data => {
+            if (data === 'success') {
+                alert('更新成功！');
+                location.reload();
+            } else {
+                alert('更新失败，请重试');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('更新失败，请重试');
+        });
+    });
+
+    // 删除学生
+    document.querySelectorAll('.delete-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const id = this.getAttribute('data-id');
+            
+            if (confirm('确定要删除这个学生吗？')) {
+                fetch(`/teacher/student_manage/delete/${id}`, {
+                    method: 'POST'
+                })
+                .then(response => response.text())
+                .then(data => {
+                    if (data === 'success') {
+                        alert('删除成功！');
+                        location.reload();
+                    } else {
+                        alert('删除失败，请重试');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('删除失败，请重试');
+                });
+            }
+        });
+    });
+</script>
+</body>
+</html>

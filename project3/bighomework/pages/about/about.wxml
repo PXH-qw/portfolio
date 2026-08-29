@@ -1,0 +1,31 @@
+<view class="container">
+  <view class="header">
+    <text class="title">天气预报小程序</text>
+  </view>
+  
+  <view class="content">
+    <view class="info-item">
+      <text class="label">版本号：</text>
+      <text class="value">{{appInfo.version}}</text>
+    </view>
+    
+    <view class="info-item">
+      <text class="label">功能描述：</text>
+      <text class="value">{{appInfo.description}}</text>
+    </view>
+    
+    <view class="info-item">
+      <text class="label">开发者：</text>
+      <text class="value">{{appInfo.developer}}</text>
+    </view>
+    
+    <view class="info-item">
+      <text class="label">联系方式：</text>
+      <text class="value">{{appInfo.contact}}</text>
+    </view>
+  </view>
+  
+  <view class="footer">
+    <text class="copyright">© 2025 天气预报小程序</text>
+  </view>
+</view>

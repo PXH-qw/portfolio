@@ -1,0 +1,240 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap");
+
+:root {
+  --bg: #f6f8fb;
+  --card: #ffffff;
+  --muted: #6b7280;
+  --accent: #2563eb;
+  --radius: 10px;
+  --max-width: 1000px;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  font-family: Inter, system-ui, Segoe UI, Roboto, "Helvetica Neue", Arial;
+  background: linear-gradient(180deg, var(--bg), #eef3fb);
+  color: #111827;
+  -webkit-font-smoothing: antialiased;
+}
+
+.site-header {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid #e6edf6;
+}
+.site-header .inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand .logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: var(--accent);
+  display: inline-block;
+  background: url("./favicon.ico") no-repeat center center;
+  background-size: contain;
+}
+.brand h1 {
+  font-size: 18px;
+  margin: 0;
+  font-weight: 600;
+}
+.nav a {
+  color: var(--accent);
+  text-decoration: none;
+  margin-left: 14px;
+}
+
+.container {
+  max-width: var(--max-width);
+  margin: 28px auto;
+  padding: 0 20px;
+}
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+  padding: 18px;
+}
+
+h2 {
+  margin: 8px 0 16px;
+}
+
+/* articles table improved */
+#articlesTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+#articlesTable thead {
+  display: none;
+}
+#articlesTable tbody tr {
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border-radius: 8px;
+  margin-bottom: 16px;
+  padding: 16px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+#articlesTable td {
+  padding: 0;
+  border: 0;
+  width: 100%;
+}
+.article-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.article-title a {
+  font-weight: 600;
+  color: #0f172a;
+  text-decoration: none;
+}
+.article-meta {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.article-content {
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+/* image box next to articles */
+.article-image {
+  width: 180px;
+  height: 120px;
+  background-color: #f3f6fb;
+  border-radius: 8px;
+  background-size: cover;
+  background-position: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+.article-main {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.article-body {
+  flex: 1 1 auto;
+  min-width: 0; /* 允许flex子项收缩 */
+}
+
+/* 文章正文段首空两格 */
+.article-content {
+  color: var(--muted);
+  margin-top: 8px;
+  text-indent: 2em;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.comment {
+  padding: 12px;
+  border-radius: 8px;
+  background: #fbfdff;
+  border: 1px solid #eef4ff;
+  margin-bottom: 8px;
+}
+
+/* form styles */
+input[type="text"],
+input[type="password"],
+textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #e6eefb;
+  border-radius: 8px;
+  background: transparent;
+}
+label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+}
+button {
+  background: var(--accent);
+  color: white;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+}
+button.secondary {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+footer {
+  max-width: var(--max-width);
+  margin: 32px auto;
+  color: var(--muted);
+  text-align: center;
+  padding: 10px;
+}
+
+@media (min-width: 700px) {
+  #articlesTable tbody tr {
+    flex-direction: row;
+    padding: 16px;
+  }
+  #articlesTable td {
+    padding: 0;
+  }
+  .article-content {
+    max-width: 90%;
+  }
+  
+  /* 调整文章摘要显示 */
+  .article-body {
+    min-width: 0; /* 允许flex子项收缩 */
+  }
+  /* article detail layout */
+  .article-card .article-main {
+    align-items: flex-start;
+  }
+
+  /* 调整桌面端图片尺寸 */
+  .article-image {
+    height: 200px;
+    width: 300px;
+  }
+}
+
+@media (max-width: 700px) {
+  .article-image {
+    width: 100%;
+    height: 160px;
+    border-radius: 8px;
+  }
+  .article-main {
+    flex-direction: column;
+  }
+
+  #articlesTable tbody tr {
+    padding: 16px;
+  }
+}

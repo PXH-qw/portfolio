@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图书借阅 - 智慧图书馆</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .page-header {
+            --bg-image: url('images/图书3.jpg');
+            margin-top: 76px;
+        }
+
+        .search-section {
+            padding: 3rem 0;
+        }
+
+        .search-box {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .search-input {
+            padding: 1rem 1.5rem;
+            font-size: 1.1rem;
+        }
+
+        .search-btn {
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+        }
+
+        .books-section {
+            padding: 3rem 0 5rem;
+        }
+
+        .book-card {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .book-card img {
+            height: 350px;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .book-card:hover img {
+            transform: scale(1.03);
+        }
+
+        .card-body {
+            padding: 1.5rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .book-card h5 {
+            font-size: 1.3rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .book-card p {
+            margin-bottom: 0.5rem;
+            color: #666;
+        }
+
+        .book-card .borrow-btn {
+            margin-top: auto;
+        }
+
+        .no-results {
+            text-align: center;
+            grid-column: 1 / -1;
+            padding: 3rem;
+            color: #666;
+        }
+
+        .no-results i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #ddd;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <span class="icon"><i class="fas fa-book-open"></i></span> 智慧图书馆
+            </a>
+            <button class="navbar-toggle">
+                <span class="toggle-icon"></span>
+            </button>
+            <div class="navbar-menu">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="books.html">图书借阅</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="seats.html">座位预约</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="cafe.html">咖啡休闲</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 页面标题 -->
+    <div class="page-header">
+        <div class="container">
+            <h1>图书借阅</h1>
+            <p>探索知识的海洋，开启阅读之旅</p>
+        </div>
+    </div>
+
+    <!-- 搜索框 -->
+    <section class="search-section">
+        <div class="container">
+            <div class="card search-box">
+                <div class="card-body">
+                    <div class="form-group">
+                        <input type="text" class="search-input" id="searchInput" placeholder="输入书名、作者或ISBN...">
+                    </div>
+                    <button class="btn btn-primary search-btn" id="searchBtn">
+                        <i class="fas fa-search"></i> 搜索图书
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 图书列表 -->
+    <section class="books-section">
+        <div class="container">
+            <div class="grid grid-cols-4" id="bookList">
+                <!-- 示例图书卡片 -->
+                <div class="book-card">
+                    <img src="images/三体.jpg" alt="三体">
+                    <div class="card-body">
+                        <h5>三体</h5>
+                        <p><i class="fas fa-user-edit"></i> 作者：刘慈欣</p>
+                        <p><i class="fas fa-barcode"></i> ISBN: 9787536692930</p>
+                        <button class="btn btn-primary borrow-btn" data-book-id="1">
+                            <i class="fas fa-book-reader"></i> 立即借阅
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="book-card">
+                    <img src="images/活着.jpg" alt="活着">
+                    <div class="card-body">
+                        <h5>活着</h5>
+                        <p><i class="fas fa-user-edit"></i> 作者：余华</p>
+                        <p><i class="fas fa-barcode"></i> ISBN: 9787506365437</p>
+                        <button class="btn btn-primary borrow-btn" data-book-id="2">
+                            <i class="fas fa-book-reader"></i> 立即借阅
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="book-card">
+                    <img src="images/百年孤独.jpg" alt="百年孤独">
+                    <div class="card-body">
+                        <h5>百年孤独</h5>
+                        <p><i class="fas fa-user-edit"></i> 作者：加西亚·马尔克斯</p>
+                        <p><i class="fas fa-barcode"></i> ISBN: 9787544253994</p>
+                        <button class="btn btn-primary borrow-btn" data-book-id="3">
+                            <i class="fas fa-book-reader"></i> 立即借阅
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="book-card">
+                    <img src="images/墨菲定律.jpg" alt="墨菲定律">
+                    <div class="card-body">
+                        <h5>墨菲定律</h5>
+                        <p><i class="fas fa-user-edit"></i> 作者：阿瑟·布洛赫</p>
+                        <p><i class="fas fa-barcode"></i> ISBN: 9787504499134</p>
+                        <button class="btn btn-primary borrow-btn" data-book-id="4">
+                            <i class="fas fa-book-reader"></i> 立即借阅
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="book-card">
+                    <img src="images/人性的弱点.jpg" alt="人性的弱点">
+                    <div class="card-body">
+                        <h5>人性的弱点</h5>
+                        <p><i class="fas fa-user-edit"></i> 作者：戴尔·卡耐基</p>
+                        <p><i class="fas fa-barcode"></i> ISBN: 9787201088822</p>
+                        <button class="btn btn-primary borrow-btn" data-book-id="5">
+                            <i class="fas fa-book-reader"></i> 立即借阅
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="book-card">
+                    <img src="images/非暴力沟通.jpg" alt="非暴力沟通">
+                    <div class="card-body">
+                        <h5>非暴力沟通</h5>
+                        <p><i class="fas fa-user-edit"></i> 作者：马歇尔·卢森堡</p>
+                        <p><i class="fas fa-barcode"></i> ISBN: 9787508095226</p>
+                        <button class="btn btn-primary borrow-btn" data-book-id="6">
+                            <i class="fas fa-book-reader"></i> 立即借阅
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- 借阅确认模态框 -->
+    <div class="modal" id="borrowModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5><i class="fas fa-book"></i> 确认借阅</h5>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>您确定要借阅这本书吗？</p>
+                <p><i class="fas fa-calendar-alt"></i> 借阅期限：30天</p>
+                <p><i class="fas fa-exclamation-circle"></i> 温馨提示：请按时归还，逾期将收取滞纳金</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelBorrow">取消</button>
+                <button class="btn btn-primary" id="confirmBorrow">确认借阅</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/jquery-3.7.1.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        $(document).ready(function() {
+            // 搜索功能
+            $('#searchBtn').click(function() {
+                const searchTerm = $('#searchInput').val().toLowerCase().trim();
+                let hasResults = false;
+                
+                $('.book-card').each(function() {
+                    const bookTitle = $(this).find('h5').text().toLowerCase();
+                    const bookAuthor = $(this).find('p').first().text().toLowerCase();
+                    const bookISBN = $(this).find('p').eq(1).text().toLowerCase();
+                    
+                    if (bookTitle.includes(searchTerm) || 
+                        bookAuthor.includes(searchTerm) || 
+                        bookISBN.includes(searchTerm)) {
+                        $(this).show();
+                        hasResults = true;
+                    } else {
+                        $(this).hide();
+                    }
+                });
+                
+                // 显示无结果提示
+                if (!hasResults) {
+                    if ($('#noResults').length === 0) {
+                        const noResults = $(`
+                            <div class="card no-results" id="noResults">
+                                <i class="fas fa-book-open"></i>
+                                <h3>没有找到相关图书</h3>
+                                <p>请尝试其他搜索关键词</p>
+                            </div>
+                        `);
+                        $('#bookList').append(noResults);
+                    }
+                } else {
+                    $('#noResults').remove();
+                }
+            });
+
+            // 回车键搜索
+            $('#searchInput').keypress(function(e) {
+                if(e.which == 13) {
+                    $('#searchBtn').click();
+                }
+            });
+
+            // 借阅按钮点击事件
+            $('.borrow-btn').click(function() {
+                const bookTitle = $(this).closest('.book-card').find('h5').text();
+                $('#borrowModal .modal-body').prepend(`<p><strong>${bookTitle}</strong></p>`);
+                $('#borrowModal').fadeIn(300);
+            });
+
+            // 关闭模态框
+            $('.modal-close, #cancelBorrow').click(function() {
+                $('#borrowModal').fadeOut(300);
+                $('#borrowModal .modal-body p:first').remove();
+            });
+
+            // 点击模态框外部关闭
+            $(window).click(function(e) {
+                if ($(e.target).is('#borrowModal')) {
+                    $('#borrowModal').fadeOut(300);
+                    $('#borrowModal .modal-body p:first').remove();
+                }
+            });
+
+            // 确认借阅
+            $('#confirmBorrow').click(function() {
+                $('#borrowModal').fadeOut(300);
+                $('#borrowModal .modal-body p:first').remove();
+                
+                // 添加成功提示动画
+                const successMsg = $(`
+                    <div class="success-message">
+                        <i class="fas fa-check-circle"></i> 借阅成功！
+                    </div>
+                `);
+                $('body').append(successMsg);
+                
+                setTimeout(() => {
+                    successMsg.fadeOut(300, function

@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>管理员面板 - 简易博客</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+    <style>
+      .user-item {
+        padding: 16px;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .user-info {
+        flex-grow: 1;
+      }
+
+      .user-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .role-select {
+        padding: 4px 8px;
+        border-radius: 4px;
+        border: 1px solid #ddd;
+      }
+
+      .comment-item {
+        padding: 12px;
+        border-radius: 8px;
+        background: #fbfdff;
+        border: 1px solid #eef4ff;
+        margin-bottom: 8px;
+      }
+
+      .comment-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 6px;
+      }
+
+      .comment-author {
+        font-weight: 600;
+        color: #0f172a;
+      }
+
+      .comment-time {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .comment-content {
+        margin-top: 4px;
+      }
+
+      .tabs {
+        display: flex;
+        margin-bottom: 20px;
+        border-bottom: 1px solid #eee;
+      }
+
+      .tab {
+        padding: 10px 20px;
+        cursor: pointer;
+        border: 1px solid transparent;
+        border-bottom: none;
+        margin-right: 5px;
+        border-radius: 5px 5px 0 0;
+      }
+
+      .tab.active {
+        border-color: #ccc;
+        background: #f8f9fa;
+        font-weight: bold;
+      }
+
+      .tab-content {
+        display: none;
+      }
+
+      .tab-content.active {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="inner">
+        <div class="brand">
+          <span class="logo"></span>
+          <h1>简易博客</h1>
+        </div>
+        <nav class="nav">
+          <a href="/index.html">返回首页</a>
+          <span id="userInfo" style="margin-left: 12px; color: var(--muted)"
+            >未登录</span
+          >
+          <a
+            id="linkMessages"
+            href="/messages.html"
+            style="margin-left: 12px; display: none"
+            class="notification-badge"
+          >
+            消息
+            <span id="messageBadge" class="badge" style="display: none">0</span>
+          </a>
+          <a
+            id="linkProfile"
+            href="/profile.html"
+            style="margin-left: 12px; display: none"
+            >个人资料</a
+          >
+          <a
+            id="linkAdmin"
+            href="/admin.html"
+            style="margin-left: 12px; display: none"
+            >用户管理</a
+          >
+          <a id="linkLogin" href="/login.html" style="margin-left: 12px"
+            >登录</a
+          >
+          <a id="linkLogout" href="#" style="display: none; margin-left: 12px"
+            >退出</a
+          >
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="card">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+          "
+        >
+          <h2>管理员面板</h2>
+        </div>
+
+        <div class="tabs">
+          <div class="tab active" data-tab="users">用户管理</div>
+          <div class="tab" data-tab="comments">评论管理</div>
+          <div class="tab" data-tab="role-requests">角色申请</div>
+        </div>
+
+        <div class="tab-content active" id="users-content">
+          <h3>用户列表</h3>
+          <div id="usersList">
+            <!-- 用户列表将通过JavaScript动态加载 -->
+          </div>
+        </div>
+
+        <div class="tab-content" id="comments-content">
+          <h3>评论管理</h3>
+          <div id="commentsManagement">
+            <!-- 评论管理将通过JavaScript动态加载 -->
+          </div>
+        </div>
+
+        <div class="tab-content" id="role-requests-content">
+          <h3>角色申请</h3>
+          <div id="roleRequestsList">
+            <!-- 角色申请列表将通过JavaScript动态加载 -->
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer>简易博客 • 演示用途</footer>
+
+    <script>
+      function logout() {
+        localStorage.removeItem("token");
+        location.reload();
+      }
+
+      function renderAuthControls(profile) {
+        const userInfo = document.getElementById("userInfo");
+        const linkLogin = document.getElementById("linkLogin");
+        const linkLogout = document.getElementById("linkLogout");
+        const linkMessages = document.getElementById("linkMessages");
+        const linkProfile = document.getElementById("linkProfile");
+        const linkAdmin = document.getElementById("linkAdmin");
+        const messageBadge = document.getElementById("messageBadge");
+
+        if (profile) {
+          userInfo.textContent = profile.username + " (" + profile.role + ")";
+          linkLogin.style.display = "none";
+          linkLogout.style.display = "inline";
+          linkMessages.style.display = "inline";
+          linkProfile.style.display = "inline";
+
+          // 如果是管理员，显示管理员链接
+          if (profile.role === "管理员") {
+            linkAdmin.style.display = "inline";
+          } else {
+            linkAdmin.style.display = "none";
+          }
+
+          // 检查未读消息
+          checkUnreadMessages(profile);
+        } else {
+          userInfo.textContent = "未登录";
+          linkLogin.style.display = "inline";
+          linkLogout.style.display = "none";
+          linkMessages.style.display = "none";
+          linkProfile.style.display = "none";
+          linkAdmin.style.display = "none";
+        }
+
+        linkLogout.addEventListener("click", (e) => {
+          e.preventDefault();
+          logout();
+        });
+      }
+
+      async function checkUnreadMessages(profile) {
+        const token = localStorage.getItem("token");
+        if (!token) return;
+
+        try {
+          const r = await fetch("/api/notifications", {
+            headers: { Authorization: "Bearer " + token },
+          });
+
+          if (!r.ok) return;
+
+          const notifications = await r.json();
+          const unreadCount = notifications.filter((n) => !n.is_read).length;
+
+          const messageBadge = document.getElementById("messageBadge");
+          if (unreadCount > 0) {
+            // 显示未读消息数量，超过99显示为99+
+            if (unreadCount > 99) {
+              messageBadge.textContent = "99+";
+            } else {
+              messageBadge.textContent = unreadCount;
+            }
+            messageBadge.style.display = "flex";
+          } else {
+            messageBadge.style.display = "none";
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      async function loadProfile() {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          renderAuthControls(null);
+          redirectToLogin();
+          return;
+        }
+
+        try {
+          const r = await fetch("/api/profile", {
+            headers: { Authorization: "Bearer " + token },
+          });
+
+          if (!r.ok) {
+            renderAuthControls(null);
+            redirectToLogin();
+            return;
+          }
+
+          const profile = await r.json();
+          renderAuthControls(profile);
+
+          // 检查是否为管理员
+          if (profile.role !== "管理员") {
+            alert("需要管理员权限");
+            window.location.href = "/index.html";
+            return;
+          }
+
+          // 加载用户列表
+          loadUsers();
+        } catch (e) {
+          console.error(e);
+          renderAuthControls(null);
+          redirectToLogin();
+        }
+      }
+
+      function redirectToLogin() {
+        // 如果不是管理员，重定向到首页
+        window.location.href = "/login.html";
+      }
+
+      // 加载用户列表
+      async function loadUsers() {
+        const token = localStorage.getItem("token");
+        if (!token) return;
+
+        try {
+          const r = await fetch("/api/admin/users", {
+            headers: { Authorization: "Bearer " + token },
+          });
+
+          if (!r.ok) {
+            document.getElementById("usersList").innerHTML =
+              "<p>加载用户列表失败</p>";
+            return;
+          }
+
+          const users = await r.json();
+          const container = document.getElementById("usersList");
+
+          if (users.length === 0) {
+            container.innerHTML = "<p>暂无用户</p>";
+            return;
+          }
+
+          container.innerHTML = "";
+          users.forEach((user) => {
+            const div = document.createElement("div");
+            div.className = "user-item";
+            div.innerHTML = `
+            <div class="user-info">
+              <div><strong>${user.username}</strong></div>
+              <div>角色: 
+                <select class="role-select" data-userid="${user.id}">
+                  <option value="读者" ${
+                    user.role === "读者" ? "selected" : ""
+                  }>读者</option>
+                  <option value="作者" ${
+                    user.role === "作者" ? "selected" : ""
+                  }>作者</option>
+                  <option value="管理员" ${
+                    user.role === "管理员" ? "selected" : ""
+                  }>管理员</option>
+                </select>
+              </div>
+              <div>注册时间: ${new Date(user.created_at).toLocaleString()}</div>
+            </div>
+            <div class="user-actions">
+              <button onclick="updateUserRole(${
+                user.id
+              })" class="secondary">更新角色</button>
+              ${
+                user.id != getCurrentUserId()
+                  ? `<button onclick="deleteUser(${user.id})" class="danger">删除用户</button>`
+                  : ""
+              }
+            </div>
+          `;
+            container.appendChild(div);
+          });
+        } catch (e) {
+          console.error(e);
+          document.getElementById("usersList").innerHTML =
+            "<p>加载用户列表失败</p>";
+        }
+      }
+
+      // 获取当前用户ID
+      function getCurrentUserId() {
+        const token = localStorage.getItem("token");
+        if (!token) return null;
+
+        try {
+          const payload = JSON.parse(atob(token.split(".")[1]));
+          return payload.id;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      // 更新用户角色
+      async function updateUserRole(userId) {
+        const token = localStorage.getItem("token");
+        if (!token) return;
+
+        const selectElement = document.querySelector(
+          `.role-select[data-userid="${userId}"]`
+        );
+        const newRole = selectElement.value;
+
+        try {
+          const r = await fetch(`/api/admin/users/${userId}/role`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + token,
+            },
+            body: JSON.stringify({ role: newRole }),
+          });
+
+          if (!r.ok) {
+            const error = await r.json();
+            alert(error.message || "更新角色失败");
+            return;
+          }
+
+          alert("角色更新成功");
+          loadUsers(); // 重新加载用户列表
+        } catch (e) {
+          console.error(e);
+          alert("更新角色失败");
+        }
+      }
+
+      // 删除用户
+      async function deleteUser(userId) {
+        const token = localStorage.getItem("token");
+        if (!token) return;
+
+        if (!confirm("确定要删除这个用户吗？此操作不可恢复。")) {
+          return;
+        }
+
+        try {
+          const r = await fetch(`/api/admin/users/${userId}`, {
+            method: "DELETE",
+            headers: {
+              Authorization: "Bearer " + token,
+            },
+          });
+
+          if (!r.ok) {
+            const error = await r.json();
+            alert(error.message || "删除用户失败");
+            return;
+          }
+
+          alert("用户删除成功");
+          loadUsers(); // 重新加载用户列表
+        } catch (e) {
+          console.error(e);
+          alert("删除用户失败");
+        }
+      }
+
+      // 加载评论列表
+      async function loadComments() {
+        // 这里应该加载所有评论供管理员管理
+        // 由于目前没有专门的获取所有评论的API，我们可以暂时留空
+        document.getElementById("commentsManagement").innerHTML =
+          "<p>评论管理功能正在开发中...</p>";
+      }
+
+      // 加载角色申请列表
+      async function loadRoleRequests() {
+        const token = localStorage.getItem("token");
+        if (!token) return;
+
+        try {
+          const r = await fetch("/api/admin/role-requests", {
+            headers: { Authorization: "Bearer " + token },
+          });
+
+          if (!r.ok) {
+            document.getElementById("roleRequestsList").innerHTML =
+              "<p>加载角色申请列表失败</p>";
+            return;
+          }
+
+          const requests = await r.json();
+          const container = document.getElementById("roleRequestsList");
+
+          if (requests.length === 0) {
+            container.innerHTML = "<p>暂无角色申请</p>";
+            return;
+          }
+
+          container.innerHTML = `
+            <div class="notification-list">
+              ${requests.map(request => `
+                <div class="notification-item ${request.status === '待处理' ? 'unread' : ''}">
+                  <div class="notification-header">
+                    <h3 class="notification-title">角色申请：${request.requester_name}</h3>
+                  </div>
+                  <div class="notification-content">
+                    <p>申请角色：<strong>${request.request_role}</strong></p>
+                    <p>申请理由：${request.reason || '无'}</p>
+                    <p>申请状态：<strong>${request.status}</strong></p>
+                  </div>
+                  <div class="notification-meta">
+                    <div class="meta-item">
+                      <span>申请时间：${new Date(request.created_at).toLocaleString()}</span>
+                    </div>
+                    ${request.processed_at ? `
+                      <div class="meta-item">
+                        <span>处理时间：${new Date(request.processed_at).toLocaleString()}</span>
+                      </div>
+                    ` : ''}
+                  </div>
+                  ${request.status === '待处理' ? `
+                    <div class="notification-actions">
+                      <button onclick="processRoleRequest(${request.id}, 'approved')" class="primary-button">批准</button>
+                      <button onclick="processRoleRequest(${request.id}, 'rejected')" class="secondary-button">拒绝</button>
+                    </div>
+                  ` : ''}
+                </div>
+              `).join('')}
+            </div>
+          `;
+        } catch (e) {
+          console.error(e);
+          document.getElementById("roleRequestsList").innerHTML =
+            "<p>加载角色申请列表失败</p>";
+        }
+      }
+
+      // 处理角色申请
+      async function processRoleRequest(requestId, status) {
+        const token = localStorage.getItem("token");
+        if (!token) return;
+
+        try {
+          const r = await fetch(`/api/admin/role-requests/${requestId}/process`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + token,
+            },
+            body: JSON.stringify({ status }),
+          });
+
+          if (!r.ok) {
+            const error = await r.json();
+            alert(error.message || "处理申请失败");
+            return;
+          }
+
+          const result = await r.json();
+          alert(`申请已${status === 'approved' ? '批准' : '拒绝'}`);
+          
+          // 重新加载角色申请列表
+          loadRoleRequests();
+        } catch (e) {
+          console.error(e);
+          alert("处理申请失败");
+        }
+      }
+
+      // 切换标签页
+      function setupTabs() {
+        const tabs = document.querySelectorAll(".tab");
+        tabs.forEach((tab) => {
+          tab.addEventListener("click", () => {
+            // 移除所有激活状态
+            tabs.forEach((t) => t.classList.remove("active"));
+            document
+              .querySelectorAll(".tab-content")
+              .forEach((c) => c.classList.remove("active"));
+
+            // 激活当前标签页
+            tab.classList.add("active");
+            const tabName = tab.getAttribute("data-tab");
+            document
+              .getElementById(`${tabName}-content`)
+              .classList.add("active");
+
+            // 加载对应内容
+            if (tabName === "users") {
+              loadUsers();
+            } else if (tabName === "comments") {
+              loadComments();
+            } else if (tabName === "role-requests") {
+              loadRoleRequests();
+            }
+          });
+        });
+      }
+
+      // 页面加载完成后执行
+      document.addEventListener("DOMContentLoaded", function () {
+        loadProfile();
+        setupTabs();
+      });
+    </script>
+  </body>
+</html>

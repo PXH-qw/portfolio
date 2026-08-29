@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>消息通知 - 简易博客</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+    <style>
+      .notification-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+
+      .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #eee;
+      }
+
+      .page-title {
+        margin: 0;
+        font-size: 24px;
+        color: #333;
+      }
+
+      .mark-all-button {
+        background-color: #007bff;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.3s;
+      }
+
+      .mark-all-button:hover {
+        background-color: #0056b3;
+      }
+
+      .tabs {
+        display: flex;
+        margin-bottom: 24px;
+        border-bottom: 2px solid #e9ecef;
+      }
+
+      .tab {
+        padding: 12px 24px;
+        cursor: pointer;
+        border: none;
+        background: none;
+        font-size: 16px;
+        color: #6c757d;
+        position: relative;
+        transition: all 0.3s ease;
+        user-select: none;
+        outline: none;
+        border-bottom: 3px solid transparent;
+      }
+
+      .tab:hover {
+        color: #495057;
+      }
+
+      .tab.active {
+        color: #007bff;
+        font-weight: 500;
+      }
+
+      .tab.active::after {
+        content: "";
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background-color: #007bff;
+        z-index: 1;
+      }
+
+      .tab-content {
+        display: none;
+        animation: fadeIn 0.3s ease-in;
+      }
+
+      .tab-content.active {
+        display: block;
+      }
+
+      .section-title {
+        font-size: 20px;
+        margin-top: 0;
+        margin-bottom: 20px;
+        color: #495057;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #eee;
+      }
+
+      .notification-list {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      }
+
+      .notification-item {
+        padding: 20px;
+        border-bottom: 1px solid #eee;
+        transition: background-color 0.2s;
+      }
+
+      .notification-item:last-child {
+        border-bottom: none;
+      }
+
+      .notification-item:hover {
+        background-color: #f8f9fa;
+      }
+
+      .notification-item.unread {
+        background-color: #f0f8ff;
+        border-left: 4px solid #007bff;
+      }
+
+      .notification-item.unread:hover {
+        background-color: #e3f2fd;
+      }
+
+      .notification-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+
+      .notification-title {
+        font-weight: 600;
+        font-size: 16px;
+        margin: 0;
+        color: #333;
+      }
+
+      .notification-content {
+        margin-bottom: 16px;
+        line-height: 1.6;
+        color: #495057;
+      }
+
+      .notification-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        font-size: 14px;
+        color: #6c757d;
+      }
+
+      .meta-item {
+        display: flex;
+        align-items: center;
+      }
+
+      .meta-item i {
+        margin-right: 5px;
+      }
+
+      .notification-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+      }
+
+      .action-button {
+        padding: 6px 12px;
+        border-radius: 4px;
+        font-size: 13px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.2s;
+      }
+
+      .primary-button {
+        background-color: #007bff;
+        color: white;
+        border: 1px solid #007bff;
+      }
+
+      .primary-button:hover {
+        background-color: #0069d9;
+        border-color: #0062cc;
+      }
+
+      .secondary-button {
+        background-color: #6c757d;
+        color: white;
+        border: 1px solid #6c757d;
+      }
+
+      .secondary-button:hover {
+        background-color: #5a6268;
+        border-color: #545b62;
+      }
+
+      .mark-read {
+        background: none;
+        border: none;
+        color: #007bff;
+        cursor: pointer;
+        font-size: 13px;
+        text-decoration: underline;
+        padding: 0;
+        margin: 0;
+      }
+
+      .mark-read:hover {
+        color: #0056b3;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: #6c757d;
+      }
+
+      .empty-state-icon {
+        font-size: 48px;
+        margin-bottom: 16px;
+        opacity: 0.5;
+      }
+
+      .sent-notification {
+        background-color: #fff8dc;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 768px) {
+        .notification-container {
+          padding: 15px;
+        }
+
+        .page-header {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 15px;
+        }
+
+        .mark-all-button {
+          align-self: flex-end;
+        }
+
+        .tab {
+          padding: 10px 15px;
+          font-size: 14px;
+        }
+
+        .tab:hover {
+          color: #495057;
+        }
+
+        .tab.active {
+          color: #007bff;
+          font-weight: 500;
+        }
+
+        .tab.active::after {
+          content: "";
+          bottom: -2px;
+          height: 3px;
+          background-color: #007bff;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="inner">
+        <div class="brand">
+          <span class="logo"></span>
+          <h1>简易博客</h1>
+        </div>
+        <nav class="nav">
+          <a href="/index.html">返回首页</a>
+          <span id="userInfo" style="margin-left: 12px; color: var(--muted)"
+            >未登录</span
+          >
+          <a
+            id="linkMessages"
+            href="/messages.html"
+            style="margin-left: 12px"
+            class="notification-badge"
+          >
+            消息
+            <span id="messageBadge" class="badge" style="display: none">0</span>
+          </a>
+          <a id="linkProfile" href="/profile.html" style="margin-left: 12px"
+            >个人资料</a
+          >
+          <a id="linkLogout" href="#" style="display: none; margin-left: 12px"
+            >退出</a
+          >
+        </nav>
+      </div>
+    </header>
+
+    <main class="notification-container">
+      <div class="page-header">
+        <h1 class="page-title">消息通知</h1>
+        <button id="markAllRead" class="mark-all-button">全部标记为已读</button>
+      </div>
+
+      <div class="tabs">
+        <div class="tab active" data-tab="received">收到的消息</div>
+        <div class="tab" data-tab="sent">已发出的信息</div>
+      </div>
+
+      <div class="tab-content active" id="received-content">
+        <h2 class="section-title">消息通知</h2>
+        <div class="notification-list">
+          <div id="notifications">
+            <!-- 消息通知列表将通过JavaScript动态加载 -->
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="sent-content">
+        <h2 class="section-title">已发出的信息</h2>
+        <div class="notification-list">
+          <div id="sent-notifications">
+            <!-- 已发出的信息列表将通过JavaScript动态加载 -->
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer>简易博客 • 演示用途</footer>
+
+    <script>
+      function logout() {
+        localStorage.removeItem("token");
+        location.reload();
+      }
+
+      function renderAuthControls(profile) {
+        const userInfo = document.getElementById("userInfo");
+        const linkLogout = document.getElementById("linkLogout");
+        const linkMessages = document.getElementById("linkMessages");
+        const messageBadge = document.getElementById("messageBadge");
+
+        if (profile) {
+          userInfo.textContent = profile.username + " (" + profile.role + ")";
+          linkLogout.style.display = "inline";
+          linkMessages.style.display = "inline";
+
+          // 检查未读消息
+          checkUnreadMessages(profile);
+        } else {
+          userInfo.textContent = "未登录";
+          linkLogout.style.display = "none";
+          linkMessages.style.display = "none";
+        }
+        linkLogout.addEventListener("click", (e) => {
+          e.preventDefault();
+          logout();
+        });
+      }
+
+      async function checkUnreadMessages(profile) {
+        const token = localStorage.getItem("token");
+        if (!token) return;
+
+        try {
+          const r = await fetch("/api/notifications", {
+            headers: { Authorization: "Bearer " + token },
+          });
+
+          if (!r.ok) return;
+
+          const notifications = await r.json();
+          const unreadCount = notifications.filter((n) => !n.is_read).length;
+
+          const messageBadge = document.getElementById("messageBadge");
+          if (unreadCount > 0) {
+            // 显示未读消息数量，超过99显示为99+
+            if (unreadCount > 99) {
+              messageBadge.textContent = "99+";
+            } else {
+              messageBadge.textContent = unreadCount;
+            }
+            messageBadge.style.display = "flex";
+          } else {
+            messageBadge.style.display = "none";
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      async function loadProfile() {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          renderAuthControls(null);
+          return;
+        }
+
+        try {
+          const r = await fetch("/api/profile", {
+            headers: { Authorization: "Bearer " + token },
+          });
+
+          if (!r.ok) {
+            renderAuthControls(null);
+            return;
+          }
+
+          const profile = await r.json();
+          renderAuthControls(profile);
+          checkUnreadMessages(profile);
+        } catch (e) {
+          console.error(e);
+          renderAuthControls(null);
+        }
+      }
+
+      // 页面加载完成后再次检查用户状态
+      window.addEventListener("load", function () {
+        loadProfile();
+      });
+
+      // 加载消息通知
+      async function loadNotifications() {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          document.getElementById("notifications").innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-icon">🔒</div>
+              <p>请<a href='/login.html'>登录</a>查看消息</p>
+            </div>
+          `;
+          return;
+        }
+
+        try {
+          const r = await fetch("/api/notifications", {
+            headers: { Authorization: "Bearer " + token },
+          });
+
+          if (!r.ok) {
+            // 即使API调用失败，也要确保页面正常显示
+            document.getElementById("notifications").innerHTML = `
+              <div class="empty-state">
+                <div class="empty-state-icon">❌</div>
+                <p>加载消息失败，请稍后重试</p>
+              </div>
+            `;
+            return;
+          }
+
+          const notifications = await r.json();
+          const container = document.getElementById("notifications");
+
+          if (notifications.length === 0) {
+            container.innerHTML = `
+              <div class="empty-state">
+                <div class="empty-state-icon">📭</div>
+                <p>暂无消息</p>
+              </div>
+            `;
+            return;
+          }
+
+          container.innerHTML = notifications
+            .map((notification) => {
+              // 检查是否为评论类型的通知
+              if (notification.type === "comment") {
+                return `
+                <div class="notification-item ${
+                  notification.is_read ? "" : "unread"
+                }">
+                  <div class="notification-header">
+                    <h3 class="notification-title">${notification.title}</h3>
+                  </div>
+                  <div class="notification-content">
+                    <strong>评论内容:</strong> ${
+                    notification.content
+                  }
+                  </div>
+                  <div class="notification-meta">
+                    <div class="meta-item">
+                      <span>👤 评论用户: ${notification.sender_name}</span>
+                    </div>
+                    <div class="meta-item">
+                      <span>📅 ${new Date(
+                        notification.created_at
+                      ).toLocaleString()}</span>
+                    </div>
+                    ${
+                      !notification.is_read
+                        ? `<button class="mark-read" data-id="${notification.id}">标记为已读</button>`
+                        : ""
+                    }
+                  </div>
+                  <div class="notification-actions">
+                    <a href="/article.html?id=${
+                      notification.article_id
+                    }" class="action-button primary-button">返回文章</a>
+                  </div>
+                </div>
+              `;
+              } else if (notification.type === "role_request") {
+                // 角色申请通知
+                return `
+                <div class="notification-item ${
+                  notification.is_read ? "" : "unread"
+                }">
+                  <div class="notification-header">
+                    <h3 class="notification-title">${notification.title}</h3>
+                  </div>
+                  <div class="notification-content">
+                    <strong>申请详情:</strong> ${notification.content}
+                  </div>
+                  <div class="notification-meta">
+                    <div class="meta-item">
+                      <span>📅 ${new Date(
+                        notification.created_at
+                      ).toLocaleString()}</span>
+                    </div>
+                    ${
+                      notification.processor_name ? 
+                      `<div class="meta-item">
+                         <span>👤 处理人: ${notification.processor_name}</span>
+                       </div>` : ''
+                    }
+                    ${
+                      !notification.is_read
+                        ? `<button class="mark-read" data-id="${notification.id}">标记为已读</button>`
+                        : ""
+                    }
+                  </div>
+                  <div class="notification-actions">
+                    <a href="/profile.html" class="action-button primary-button">查看个人资料</a>
+                  </div>
+                </div>
+              `;
+              } else {
+                // 系统通知
+                return `
+                <div class="notification-item ${
+                  notification.is_read ? "" : "unread"
+                }">
+                  <div class="notification-header">
+                    <h3 class="notification-title">${notification.title}</h3>
+                  </div>
+                  <div class="notification-content">${
+                    notification.content
+                  }</div>
+                  <div class="notification-meta">
+                    <div class="meta-item">
+                      <span>${
+                        notification.sender_name
+                          ? "发送者: " + notification.sender_name
+                          : ""
+                      }</span>
+                    </div>
+                    <div class="meta-item">
+                      <span>${new Date(
+                        notification.created_at
+                      ).toLocaleString()}</span>
+                    </div>
+                    ${
+                      !notification.is_read
+                        ? `<button class="mark-read" data-id="${notification.id}">标记为已读</button>`
+                        : ""
+                    }
+                  </div>
+                </div>
+              `;
+              }
+            })
+            .join("");
+
+          // 绑定标记为已读事件
+          document.querySelectorAll(".mark-read").forEach((button) => {
+            button.addEventListener("click", async (e) => {
+              const id = e.target.getAttribute("data-id");
+              try {
+                const r = await fetch(`/api/notifications/${id}/read`, {
+                  method: "PUT",
+                  headers: {
+                    "Content-Type": "application/json",
+                    Authorization: "Bearer " + token,
+                  },
+                });
+
+                if (r.ok) {
+                  // 重新加载通知
+                  loadNotifications();
+                  // 更新未读消息数
+                  loadProfile();
+                } else {
+                  alert("标记失败");
+                }
+              } catch (err) {
+                console.error(err);
+                alert("标记失败");
+              }
+            });
+          });
+        } catch (e) {
+          console.error(e);
+          document.getElementById("notifications").innerHTML =
+            "<p>加载消息时发生错误</p>";
+        }
+      }
+
+      // 加载已发送的通知
+      async function loadSentNotifications() {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          document.getElementById("sent-notifications").innerHTML =
+            "<p>请<a href='/login.html'>登录</a>查看已发送的信息</p>";
+          return;
+        }
+
+        try {
+          const r = await fetch("/api/notifications/sent", {
+            headers: { Authorization: "Bearer " + token },
+          });
+
+          if (!r.ok) {
+            document.getElementById("sent-notifications").innerHTML =
+              "<p>加载已发送信息失败，请稍后重试</p>";
+            return;
+          }
+
+          const notifications = await r.json();
+          const container = document.getElementById("sent-notifications");
+
+          if (notifications.length === 0) {
+            container.innerHTML = `
+              <div class="empty-state">
+                <div class="empty-state-icon">📭</div>
+                <p>暂无已发送的信息</p>
+              </div>
+            `;
+            return;
+          }
+
+          container.innerHTML = notifications
+            .map(
+              (notification) => `
+            <div class="notification-item sent-notification">
+              <div class="notification-header">
+                <h3 class="notification-title">${notification.title}</h3>
+              </div>
+              <div class="notification-content">${notification.content}</div>
+              <div class="notification-meta">
+                <div class="meta-item">
+                  <span>接收者: ${notification.recipient_name || "未知"}</span>
+                </div>
+                <div class="meta-item">
+                  <span>${new Date(
+                    notification.created_at
+                  ).toLocaleString()}</span>
+                </div>
+              </div>
+            </div>
+          `
+            )
+            .join("");
+        } catch (e) {
+          console.error(e);
+          document.getElementById("sent-notifications").innerHTML =
+            "<p>加载已发送信息时发生错误</p>";
+        }
+      }
+
+      // 标记为已读
+      async function markAsRead(id) {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          alert("请先登录");
+          return;
+        }
+
+        try {
+          const response = await fetch(`/api/notifications/${id}/read`, {
+            method: "PUT",
+            headers: { Authorization: "Bearer " + token },
+          });
+
+          if (response.ok) {
+            // 重新加载通知以反映状态变化
+            loadNotifications();
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      // 全部标记为已读
+      async function markAllAsRead() {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          alert("请先登录");
+          return;
+        }
+
+        try {
+          const response = await fetch("/api/notifications/read-all", {
+            method: "PUT",
+            headers: { Authorization: "Bearer " + token },
+          });
+
+          if (response.ok) {
+            // 重新加载通知以反映状态变化
+            loadNotifications();
+            // 更新未读消息数
+            loadProfile();
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      // 全部标记为已读
+      document
+        .getElementById("markAllRead")
+        .addEventListener("click", markAllAsRead);
+
+      // 标签页切换功能
+      document.querySelectorAll(".tab").forEach((tab) => {
+        tab.addEventListener("click", async function () {
+          // 防止重复点击当前活动标签
+          if (this.classList.contains("active")) {
+            return;
+          }
+
+          // 移除所有活动状态
+          document
+            .querySelectorAll(".tab")
+            .forEach((t) => t.classList.remove("active"));
+          document
+            .querySelectorAll(".tab-content")
+            .forEach((c) => c.classList.remove("active"));
+
+          // 设置当前标签为活动状态
+          this.classList.add("active");
+          const tabName = this.getAttribute("data-tab");
+          document.getElementById(`${tabName}-content`).classList.add("active");
+
+          // 根据标签加载相应内容 - 每次切换标签页都重新加载最新数据以确保一致性
+          if (tabName === "received") {
+            loadNotifications();
+          } else if (tabName === "sent") {
+            loadSentNotifications();
+          }
+        });
+      });
+
+      loadProfile();
+      loadNotifications();
+
+      // 确保在页面加载完成后再次检查用户状态
+      setTimeout(loadProfile, 100);
+    </script>
+  </body>
+</html>

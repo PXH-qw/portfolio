@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>潘晓慧在校项目作品集</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+    background-color:#f4f7fa;
+    font-family:"Microsoft Yahei",sans-serif;
+    color:#333;
+    max-width:1100px;
+    margin:0 auto;
+    padding:30px 20px;
+}
+h1{
+    text-align:center;
+    color:#2c3e50;
+    margin-bottom:40px;
+    font-size:28px;
+}
+/*项目卡片*/
+.project-card{
+    background:#ffffff;
+    padding:24px;
+    margin-bottom:30px;
+    border-radius:14px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+.project-card h2{
+    font-size:22px;
+    color:#2980b9;
+    margin-bottom:10px;
+}
+.tech-stack{
+    color:#666;
+    font-size:15px;
+    margin-bottom:14px;
+}
+.desc{
+    line-height:1.7;
+    margin-bottom:20px;
+}
+/*视频容器【已修改：固定高度 + 开启相对定位（遮罩层生效必备）】*/
+.video-wrap{
+    width:100%;
+    height:400px;
+    margin-bottom:22px;
+    border-radius:8px;
+    overflow:hidden;
+    background:#000000;
+    position: relative;
+}
+.video-wrap video{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    background:#000;
+}
+.video-tip{
+    font-size:14px;
+    color:#888;
+    margin:6px 0 8px 0;
+}
+/* 视频封面遮罩层 防黑屏 */
+.video-mask{
+    position:absolute;
+    top: 30px;
+    left:0;
+    width:100%;
+    height:calc(100% - 30px);
+    background-size: cover;
+    background-position:center;
+    background-repeat:no-repeat;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index: 2;
+}
+.play-btn{
+    font-size:60px;
+    color:white;
+    background:rgba(0,0,0,0.5);
+    border-radius:50%;
+    width:80px;
+    height:80px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+/*九宫格图片容器*/
+.grid-title{
+    font-weight:bold;
+    margin-bottom:10px;
+    font-size:16px;
+}
+.img-grid{
+    display:grid;
+    grid-template-columns: repeat(3,1fr);
+    gap:8px;
+}
+.img-grid .pic{
+    aspect-ratio: 1 / 1;
+    border-radius:6px;
+    overflow:hidden;
+    background:#eee;
+}
+.img-grid .pic img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+a{
+    color:#2980b9;
+    text-decoration:none;
+}
+a:hover{
+    text-decoration:underline;
+}
+
+/*分页按钮样式*/
+.pagination{
+    display:flex;
+    justify-content:center;
+    gap:12px;
+    margin:40px 0 20px;
+    align-items:center;
+}
+.pagination button{
+    padding:10px 20px;
+    border:none;
+    background:#2980b9;
+    color:white;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:15px;
+}
+.pagination button:disabled{
+    background:#b4c8d8;
+    cursor:not-allowed;
+}
+.page-info{
+    font-size:15px;
+    color:#444;
+}
+
+/*手机适配*/
+@media (max-width:600px){
+    .img-grid{
+        grid-template-columns: repeat(2,1fr);
+    }
+    body{padding:15px;}
+    /*移动端视频固定高度缩小为220px*/
+    .video-wrap{
+        height:220px;
+    }
+}
+</style>
+</head>
+<body>
+    <h1> 个人项目作品集</h1>
+
+<div id="project-list">
+   <!-- ==========项目1 瑞成家政服务预约平台 ========== -->
+    <div class="project-card">
+        <h2>项目一：瑞成家政服务预约平台</h2>
+        <div class="tech-stack">技术栈：SpringBoot2.7、MySQL8.0、Redis、JWT、Nginx</div>
+        <p class="desc">
+            基于SpringBoot开发的家政预约管理系统，包含用户端、服务人员端、管理后台；实现服务下单、订单状态流转、服务人员资质审核、评价管理等完整业务。
+        </p>
+        <p>源码地址：<a href="https://pxh-qw.github.io/portfolio/project-1/">Github仓库链接</a></p>
+        <!-- 视频播放区【强化版：强制封面，不会黑屏】 -->
+        <div class="video-wrap">
+            <div class="video-tip">📽️ 项目演示视频</div>
+            <video controls preload="metadata">
+                <source src='project1/基于SpringBoot的瑞成家政服务预约平台的设计与实现潘晓慧毕业设计成果视频.mp4' type="video/mp4">
+                您浏览器不支持视频播放
+            </video>
+            <div class="video-mask" onclick="this.style.display='none';this.previousElementSibling.play()" style="background-image:url('project1/video-cover.jpg')">
+                <span class="play-btn">▶</span>
+            </div>
+        </div>
+        <!-- 九宫格截图区 -->
+        <div class="grid-title">🖼️ 项目截图</div>
+        <div class="img-grid">
+            <div class="pic"><img src='project1/101-首页轮播图.png' alt="截图1"></div>
+            <div class="pic"><img src='project1/105-全部服务页展示.png' alt="截图2"></div>
+            <div class="pic"><img src='project1/106-联系我们页展示1.png' alt="截图3"></div>
+            <div class="pic"><img src='project1/107-服务标准页展示.png' alt="截图4"></div>
+            <div class="pic"><img src='project1/108-注册模态框展示.png' alt="截图5"></div>
+            <div class="pic"><img src='project1/201-管理员-运营管理中心页.png' alt="截图6"></div>
+            <div class="pic"><img src='project1/209-管理员-资质审核-实名认证审核.png' alt="截图7"></div>
+            <div class="pic"><img src='project1/210-管理员-资质审核-实名认证审核详情页.png' alt="截图8"></div>
+            <div class="pic"><img src='project1/403-雇主-预约详情-家政人员详情.png' alt="截图9"></div>
+        </div>
+    </div>
+    
+   <!-- ==========项目2：电影影评网站 ========== -->
+<div class="project-card">
+    <h2>项目二：电影影评网站</h2>
+    <div class="tech-stack">技术栈：填写项目使用的技术</div>
+    <p class="desc">项目功能、实现思路、难点描述</p>
+    <p>源码地址：<a href="https://pxh-qw.github.io/portfolio/project-2/">Github仓库链接</a></p>
+    <div class="video-wrap">
+        <div class="video-tip">📽️ 项目演示视频</div>
+        <video controls preload="metadata">
+            <source src='project2/3.电影影评网站演示视频.mp4' type="video/mp4">
+            您浏览器不支持视频播放
+        </video>
+        <div class="video-mask" onclick="this.style.display='none';this.previousElementSibling.play()" style="background-image:url('project2/video-cover.jpg')">
+            <span class="play-btn">▶</span>
+        </div>
+    </div>
+    <div class="grid-title">🖼️ 项目截图</div>
+    <div class="img-grid">
+        <div class="pic"><img src='project2/1.1注册页.png' alt="截图1"></div>
+        <div class="pic"><img src='project2/1.2注册成功页.png' alt="截图2"></div>
+        <div class="pic"><img src='project2/2.1用户登陆页.png' alt="截图3"></div>
+        <div class="pic"><img src='project2/3.1首页-显示登录成功及轮播图.png' alt="截图4"></div>
+        <div class="pic"><img src='project2/3.2首页-电影推荐.png' alt="截图5"></div>
+        <div class="pic"><img src='project2/4.1电影列表页.png' alt="截图6"></div>
+        <div class="pic"><img src='project2/5.1电影详情页.png' alt="截图7"></div>
+        <div class="pic"><img src='project2/5.2电影详情页评论功能.png' alt="截图8"></div>
+        <div class="pic"><img src='project2/6.1退出登录.png' alt="截图9"></div>
+    </div>
+</div>
+<!-- ==========项目3：微信小程序的天气预报系统 ========== -->
+<div class="project-card">
+    <h2>项目三：微信小程序的天气预报系统</h2>
+    <div class="tech-stack">技术栈：填写项目使用的技术</div>
+    <p class="desc">项目功能、实现思路、难点描述</p>
+    <p>源码地址：<a href="https://pxh-qw.github.io/portfolio/project-3/">Github仓库链接</a></p>
+    <div class="video-wrap">
+        <div class="video-tip">📽️ 项目演示视频</div>
+        <video controls preload="metadata">
+            <source src='project3/微信小程序的天气预报系统视频介绍.mp4' type="video/mp4">
+            您浏览器不支持视频播放
+        </video>
+        <div class="video-mask" onclick="this.style.display='none';this.previousElementSibling.play()" style="background-image:url('project3/video-cover.jpg')">
+            <span class="play-btn">▶</span>
+        </div>
+    </div>
+</div>
+<!-- ==========项目4：UI人机界面设计 ========== -->
+<div class="project-card">
+    <h2>项目四：UI人机界面设计</h2>
+    <div class="tech-stack">技术栈：填写项目使用的技术</div>
+    <p class="desc">项目功能、实现思路、难点描述</p>
+    <p>源码地址：<a href="https://pxh-qw.github.io/portfolio/project-4/">Github仓库链接</a></p>
+    <div class="grid-title">🖼️ 项目截图</div>
+    <div class="img-grid">
+        <div class="pic"><img src='project4/1.进入页.jpeg' alt="截图1"></div>
+        <div class="pic"><img src='project4/2.首页.jpeg' alt="截图2"></div>
+        <div class="pic"><img src='project4/3.陪诊.jpeg' alt="截图3"></div>
+        <div class="pic"><img src='project4/4.科普号.jpeg' alt="截图4"></div>
+        <div class="pic"><img src='project4/5.知识.jpeg' alt="截图5"></div>
+        <div class="pic"><img src='project4/6.我的.jpeg' alt="截图6"></div>
+        <div class="pic"><img src='project4/7.医路通APP产品信息架构图.png' alt="截图7"></div>
+    </div>
+</div>
+<!-- ==========项目5：校园网页制作 ========== -->
+<div class="project-card">
+    <h2>项目五：校园网页制作</h2>
+    <div class="tech-stack">技术栈：填写项目使用的技术</div>
+    <p class="desc">项目功能、实现思路、难点描述</p>
+    <p>源码地址：<a href="https://pxh-qw.github.io/portfolio/project-5/">Github仓库链接</a></p>
+    <div class="grid-title">🖼️ 项目截图</div>
+    <div class="img-grid">
+        <div class="pic"><img src='project5/1.1首页页眉.png' alt="截图1"></div>
+        <div class="pic"><img src='project5/1.2校园简介.png' alt="截图2"></div>
+        <div class="pic"><img src='project5/1.3页脚.png' alt="截图3"></div>
+        <div class="pic"><img src='project5/2.1活动介绍.png' alt="截图4"></div>
+        <div class="pic"><img src='project5/2.2学生风采.png' alt="截图5"></div>
+        <div class="pic"><img src='project5/2.3css页脚.png' alt="截图6"></div>
+        <div class="pic"><img src='project5/4.1校园景色.png' alt="截图7"></div>
+        <div class="pic"><img src='project5/5.1工商社团.png' alt="截图8"></div>
+        <div class="pic"><img src='project5/6.1联系我们.png' alt="截图9"></div>
+    </div>
+</div>
+ <!-- ==========项目6 简易学生成绩管理系统 ========== -->
+    <div class="project-card">
+        <h2>项目六：简易学生成绩管理系统</h2>
+        <div class="tech-stack">技术栈：</div>
+        <p class="desc">
+            项目功能、实现思路、难点描述
+        </p>
+        <p>源码地址：<a href="https://pxh-qw.github.io/portfolio/project-6/">Github仓库链接</a></p>
+        <div class="video-wrap">
+            <div class="video-tip">📽️ 项目演示视频</div>
+            <video controls preload="metadata">
+                <source src='project6/视频展示.mp4' type="video/mp4">
+                您浏览器不支持视频播放
+            </video>
+            <div class="video-mask" onclick="this.style.display='none';this.previousElementSibling.play()" style="background-image:url('project6/video-cover.jpg')">
+                <span class="play-btn">▶</span>
+            </div>
+        </div>
+    </div>
+    
+ <!-- ==========项目7：图书馆网页制作 ========== -->
+<div class="project-card">
+    <h2>项目七：图书馆网页制作</h2>
+    <div class="tech-stack">技术栈：填写项目使用的技术</div>
+    <p class="desc">项目功能、实现思路、难点描述</p>
+    <p>源码地址：<a href="https://pxh-qw.github.io/portfolio/project-7/">Github仓库链接</a></p>
+    <div class="grid-title">🖼️ 项目截图</div>
+    <div class="img-grid">
+        <div class="pic"><img src='project7/1.1智慧图书馆首页.png' alt="截图1"></div>
+        <div class="pic"><img src='project7/1.2服务介绍.png' alt="截图2"></div>
+        <div class="pic"><img src='project7/1.3图为捐赠.png' alt="截图3"></div>
+        <div class="pic"><img src='project7/2.1图书借阅.png' alt="截图4"></div>
+        <div class="pic"><img src='project7/3.1座位预约.png' alt="截图5"></div>
+        <div class="pic"><img src='project7/4.1餐饮购买.png' alt="截图6"></div>
+    </div>
+</div>
+ <!-- ==========项目8：高校教学管理平台 ========== -->
+<div class="project-card">
+    <h2>项目八：高校教学管理平台</h2>
+    <div class="tech-stack">技术栈：填写项目使用的技术</div>
+    <p class="desc">项目功能、实现思路、难点描述</p>
+    <p>源码地址：<a href="https://pxh-qw.github.io/portfolio/project-8/">Github仓库链接</a></p>
+</div>
+   <!-- ==========项目9：简易微博 ========== -->
+<div class="project-card">
+    <h2>项目九：简易微博</h2>
+    <div class="tech-stack">技术栈：填写项目使用的技术</div>
+    <p class="desc">项目功能、实现思路、难点描述</p>
+    <p>源码地址：<a href="https://pxh-qw.github.io/portfolio/project-9/">Github仓库链接</a></p>
+    <div class="video-wrap">
+        <div class="video-tip">📽️ 项目演示视频</div>
+        <video controls preload="metadata">
+            <source src='project9/4.简易微博介绍视频.mp4' type="video/mp4">
+            您浏览器不支持视频播放
+        </video>
+        <div class="video-mask" onclick="this.style.display='none';this.previousElementSibling.play()" style="background-image:url('project9/video-cover.jpg')">
+            <span class="play-btn">▶</span>
+        </div>
+    </div>
+    <div class="grid-title">🖼️ 项目截图</div>
+    <div class="img-grid">
+        <div class="pic"><img src='project9/5.1.2.前端页面_登录页面(页面) .png' alt="截图1"></div>
+        <div class="pic"><img src='project9/5.1.3.前端页面_点击登录后跳转到首页(页面) .png' alt="截图2"></div>
+        <div class="pic"><img src='project9/5.3.2.前端页面_文章详情页(页面) .png' alt="截图3"></div>
+        <div class="pic"><img src='project9/6.1.1.新增效果_新用户注册.png' alt="截图4"></div>
+        <div class="pic"><img src='project9/6.2.1.新增效果_用户管理.png' alt="截图5"></div>
+        <div class="pic"><img src='project9/6.2.2.新增效果_用户审批.png' alt="截图6"></div>
+        <div class="pic"><img src='project9/6.3.1.新增效果_搜索功能.png' alt="截图7"></div>
+        <div class="pic"><img src='project9/6.4.1.新增效果_文章编辑删除.png' alt="截图8"></div>
+        <div class="pic"><img src='project9/6.5.1.新增效果_评论回复.png' alt="截图9"></div>
+    </div>
+</div>
+ <!-- ==========项目10 健身房会员管理系统 ========== -->
+    <div class="project-card">
+        <h2>项目十：健身房会员管理系统</h2>
+        <div class="tech-stack">技术栈：</div>
+        <p class="desc">
+            项目功能、实现思路、难点描述
+        </p>
+        <p>源码地址：<a href="https://pxh-qw.github.io/portfolio/project-10/">Github仓库链接</a></p>
+        <div class="video-wrap">
+            <div class="video-tip">📽️ 项目演示视频</div>
+            <video controls preload="metadata">
+                <source src='project10/健身房会员管理系统演示视频.mp4' type="video/mp4">
+                您浏览器不支持视频播放
+            </video>
+            <div class="video-mask" onclick="this.style.display='none';this.previousElementSibling.play()" style="background-image:url('project10/video-cover.jpg')">
+                <span class="play-btn">▶</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--分页按钮区域-->
+<div class="pagination">
+    <button id="prevBtn">上一页</button>
+    <span class="page-info" id="pageText"></span>
+    <button id="nextBtn">下一页</button>
+</div>
+
+<script>
+// 分页配置：每页3个项目
+const pageSize = 3;
+let currentPage = 1;
+const cards = Array.from(document.querySelectorAll('.project-card'));
+const totalPage = Math.ceil(cards.length / pageSize);
+
+function renderPage(){
+    //全部隐藏
+    cards.forEach(card=>card.style.display='none');
+    //计算当前页显示范围
+    const start = (currentPage-1)*pageSize;
+    const end = start + pageSize;
+    //显示对应项目
+    cards.slice(start,end).forEach(card=>card.style.display='block');
+    //更新按钮状态
+    document.getElementById('pageText').innerText = `第 ${currentPage} / ${totalPage} 页`;
+    document.getElementById('prevBtn').disabled = currentPage === 1;
+    document.getElementById('nextBtn').disabled = currentPage === totalPage;
+}
+
+document.getElementById('prevBtn').addEventListener('click',()=>{
+    if(currentPage>1){
+        currentPage--;
+        renderPage();
+    }
+})
+document.getElementById('nextBtn').addEventListener('click',()=>{
+    if(currentPage<totalPage){
+        currentPage++;
+        renderPage();
+    }
+})
+//初始化渲染第一页
+renderPage();
+</script>
+
+</body>
+</html>

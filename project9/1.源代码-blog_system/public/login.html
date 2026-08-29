@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>登录 - 简易博客</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="inner">
+        <div class="brand">
+          <span class="logo"></span>
+          <h1>简易博客</h1>
+        </div>
+        <nav class="nav">
+          <a href="/index.html">返回首页</a>
+          <span id="userInfo" style="margin-left: 12px; color: var(--muted)"
+            >未登录</span
+          >
+          <a id="linkLogin" href="/login.html" style="margin-left: 12px"
+            >登录</a
+          >
+          <a id="linkLogout" href="#" style="display: none; margin-left: 12px"
+            >退出</a
+          >
+        </nav>
+      </div>
+    </header>
+    <main class="container">
+      <div class="card" style="max-width: 520px; margin: 18px auto">
+        <!-- 登录部分 -->
+        <div id="loginSection">
+          <h2>登录</h2>
+          <form id="loginForm">
+            <label
+              >用户名
+              <input type="text" id="username" required />
+            </label>
+            <label
+              >密码
+              <input type="password" id="password" required />
+            </label>
+            <div style="margin-top: 10px">
+              <button type="submit">登录</button>
+            </div>
+          </form>
+          
+          <div style="margin-top: 16px; text-align: center">
+            <a href="#" id="toggleRegister">没有账户？点击注册</a>
+          </div>
+        </div>
+        
+        <!-- 注册部分 -->
+        <div id="registerSection" style="display: none;">
+          <h2>注册新账户</h2>
+          <form id="registerForm">
+            <label>
+              用户名
+              <input type="text" id="regUsername" required />
+            </label>
+            <label>
+              密码
+              <input type="password" id="regPassword" required />
+            </label>
+            <label>
+              确认密码
+              <input type="password" id="regConfirmPassword" required />
+            </label>
+            <label>
+              角色
+              <select id="regRole" required>
+                <option value="读者">读者</option>
+                <option value="作者">作者</option>
+              </select>
+            </label>
+            <div style="margin-top: 10px">
+              <button type="submit">注册</button>
+            </div>
+          </form>
+          
+          <div style="margin-top: 16px; text-align: center">
+            <a href="#" id="toggleLogin">已有账户？点击登录</a>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer>简易博客 • 演示用途</footer>
+    <script>
+      const loginForm = document.getElementById("loginForm");
+      const registerForm = document.getElementById("registerForm");
+      const toggleRegister = document.getElementById("toggleRegister");
+      const toggleLogin = document.getElementById("toggleLogin");
+      const loginSection = document.getElementById("loginSection");
+      const registerSection = document.getElementById("registerSection");
+      
+      // 切换到注册界面
+      toggleRegister.addEventListener("click", (e) => {
+        e.preventDefault();
+        loginSection.style.display = "none";
+        registerSection.style.display = "block";
+      });
+      
+      // 切换到登录界面
+      toggleLogin.addEventListener("click", (e) => {
+        e.preventDefault();
+        registerSection.style.display = "none";
+        loginSection.style.display = "block";
+      });
+      
+      // 登录表单提交处理
+      loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const username = document.getElementById("username").value;
+        const password = document.getElementById("password").value;
+        try {
+          const res = await fetch("/api/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password }),
+          });
+          const data = await res.json();
+          if (!res.ok) return alert(data.message || "登录失败");
+          localStorage.setItem("token", data.token);
+          location.href = "/index.html";
+        } catch (err) {
+          alert("请求失败");
+        }
+      });
+      
+      // 注册表单提交处理
+      registerForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const username = document.getElementById("regUsername").value;
+        const password = document.getElementById("regPassword").value;
+        const confirmPassword = document.getElementById("regConfirmPassword").value;
+        const role = document.getElementById("regRole").value;
+        
+        // 基本验证
+        if (!username || !password) {
+          return alert("用户名和密码不能为空");
+        }
+        
+        if (password !== confirmPassword) {
+          return alert("两次输入的密码不一致");
+        }
+        
+        if (password.length < 6) {
+          return alert("密码长度不能少于6位");
+        }
+        
+        try {
+          const res = await fetch("/api/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password, role }),
+          });
+          
+          const data = await res.json();
+          if (!res.ok) {
+            return alert(data.message || "注册失败");
+          }
+          
+          alert("注册成功！");
+          // 注册成功后切换回登录界面
+          registerSection.style.display = "none";
+          loginSection.style.display = "block";
+          // 清空注册表单
+          registerForm.reset();
+        } catch (err) {
+          alert("请求失败");
+        }
+      });
+
+      function logout() {
+        localStorage.removeItem("token");
+        location.reload();
+      }
+
+      function renderAuthControls(profile) {
+        const userInfo = document.getElementById("userInfo");
+        const linkLogin = document.getElementById("linkLogin");
+        const linkLogout = document.getElementById("linkLogout");
+        if (profile) {
+          userInfo.textContent = profile.username + " (" + profile.role + ")";
+          linkLogin.style.display = "none";
+          linkLogout.style.display = "inline";
+        } else {
+          userInfo.textContent = "未登录";
+          linkLogin.style.display = "inline";
+          linkLogout.style.display = "none";
+        }
+        linkLogout.addEventListener("click", (e) => {
+          e.preventDefault();
+          logout();
+        });
+      }
+
+      (async () => {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          renderAuthControls(null);
+          return;
+        }
+        try {
+          const r = await fetch("/api/profile", {
+            headers: { Authorization: "Bearer " + token },
+          });
+          if (!r.ok) {
+            renderAuthControls(null);
+            return;
+          }
+          const p = await r.json();
+          renderAuthControls(p);
+        } catch (e) {
+          renderAuthControls(null);
+        }
+      })();
+    </script>
+  </body>
+</html>

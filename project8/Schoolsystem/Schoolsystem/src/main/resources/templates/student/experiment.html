@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>实验内容</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+<div class="container-fluid">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">学校系统</a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3" th:text="'欢迎, ' + ${user.username}"></span>
+                <a class="nav-link" href="/logout">退出</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="list-group">
+                    <a href="/student/dashboard" class="list-group-item list-group-item-action">仪表板</a>
+                    <a href="/student/course" class="list-group-item list-group-item-action">课程信息</a>
+                    <a href="/student/news" class="list-group-item list-group-item-action">技术动态</a>
+                    <a href="/student/experiment" class="list-group-item list-group-item-action active">实验内容</a>
+                    <a href="/student/com" class="list-group-item list-group-item-action">互动交流</a>
+                </div>
+            </div>
+            <div class="col-md-9">
+                <h2>实验内容</h2>
+                <div class="card">
+                    <div class="card-header">
+                        实验列表
+                    </div>
+                    <div class="card-body">
+                        <!-- 查看实验信息模态框 -->
+                        <div class="modal fade" id="viewExperimentModal" tabindex="-1" aria-labelledby="viewExperimentModalLabel" aria-hidden="true">
+                            <div class="modal-dialog modal-lg">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="viewExperimentModalLabel">实验详细信息</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">标题:</label>
+                                            <div id="viewEtitle" class="border p-2 bg-light"></div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">内容:</label>
+                                            <div id="viewEcontent" class="border p-2" style="min-height: 200px;"></div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">文件:</label>
+                                            <div id="viewEfile" class="border p-2 bg-light"></div>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>标题</th>
+                                    <th>内容</th>
+                                    <th>文件</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="experiment : ${experiments}">
+                                    <td th:text="${experiment.eid}"></td>
+                                    <td th:text="${experiment.etitle}"></td>
+                                    <td>
+                                        <div style="max-height: 50px; overflow-y: auto;" th:text="${experiment.econtent}"></div>
+                                    </td>
+                                    <td th:text="${experiment.efile}"></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary view-btn" 
+                                                th:data-title="${experiment.etitle}" 
+                                                th:data-content="${experiment.econtent}"
+                                                th:data-file="${experiment.efile}">查看</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+                        <script>
+                            // 查看按钮事件
+                            document.querySelectorAll('.view-btn').forEach(button => {
+                                button.addEventListener('click', function() {
+                                    const etitle = this.getAttribute('data-title');
+                                    const econtent = this.getAttribute('data-content');
+                                    const efile = this.getAttribute('data-file');
+                                    
+                                    document.getElementById('viewEtitle').textContent = etitle;
+                                    document.getElementById('viewEcontent').textContent = econtent;
+                                    document.getElementById('viewEfile').textContent = efile;
+                                    
+                                    var viewModal = new bootstrap.Modal(document.getElementById('viewExperimentModal'));
+                                    viewModal.show();
+                                });
+                            });
+                        </script>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

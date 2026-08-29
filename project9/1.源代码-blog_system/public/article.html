@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>文章详情 - 简易博客</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="icon" href="/favicon.ico" type="image/x-icon">
+    <style>
+      /* 文章详情页专用样式 */
+      .article-content {
+        text-indent: 2em;
+        line-height: 1.8;
+        white-space: pre-wrap;
+      }
+      
+      .article-meta {
+        color: var(--muted);
+        font-size: 14px;
+        margin: 12px 0;
+      }
+      
+      /* 评论样式 */
+      .comment {
+        padding: 12px;
+        border-radius: 8px;
+        background: #fbfdff;
+        border: 1px solid #eef4ff;
+        margin-bottom: 8px;
+      }
+      
+      .comment-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 6px;
+      }
+      
+      .comment-author {
+        font-weight: 600;
+        color: #0f172a;
+      }
+      
+      .comment-role {
+        font-size: 12px;
+        padding: 2px 6px;
+        border-radius: 4px;
+        background: #dbeafe;
+        color: #2563eb;
+      }
+      
+      .comment-time {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      
+      .comment-content {
+        margin-top: 4px;
+      }
+      
+      .reply-btn {
+        background: none;
+        border: none;
+        color: var(--accent);
+        cursor: pointer;
+        font-size: 12px;
+        text-decoration: underline;
+        padding: 0;
+        margin-top: 6px;
+      }
+      
+      .reply-form {
+        margin-top: 8px;
+        padding: 8px;
+        background: #f8fafc;
+        border-radius: 6px;
+        display: none;
+      }
+      
+      .notification-badge {
+        position: relative;
+      }
+      
+      .badge {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        background: red;
+        color: white;
+        border-radius: 50%;
+        width: 18px;
+        height: 18px;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="inner">
+        <div class="brand">
+          <span class="logo"></span>
+          <h1>简易博客</h1>
+        </div>
+        <nav class="nav">
+          <a href="/index.html">返回首页</a>
+          <span id="userInfo" style="margin-left: 12px; color: var(--muted)"
+            >未登录</span
+          >
+          <a id="linkMessages" href="/messages.html" style="margin-left: 12px; display: none;" class="notification-badge">
+            消息
+            <span id="messageBadge" class="badge" style="display: none;">0</span>
+          </a>
+          <a id="linkProfile" href="/profile.html" style="margin-left: 12px; display: none;">个人资料</a>
+          <a id="linkLogin" href="/login.html" style="margin-left: 12px"
+            >登录</a
+          >
+          <a id="linkLogout" href="#" style="display: none; margin-left: 12px"
+            >退出</a
+          >
+        </nav>
+      </div>
+    </header>
+    <main class="container">
+      <article class="card">
+        <h1 id="title"></h1>
+        <div class="article-meta">
+          作者: <span id="author"></span> | 发布时间:
+          <span id="created_at"></span><span id="updated_info"></span> | 浏览: <span id="views"></span>
+        </div>
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          "
+        >
+          <h1 id="title" style="margin: 0"></h1>
+          <div>
+            <button
+              id="btnEdit"
+              style="display: none; margin-left: 8px"
+              class="secondary"
+            >
+              编辑
+            </button>
+            <button
+              id="btnDelete"
+              style="display: none; margin-left: 8px"
+              class="danger"
+            >
+              删除文章
+            </button>
+          </div>
+        </div>
+        <hr />
+        <div class="article-card">
+          <div class="article-main">
+            <div id="articleImage" class="article-image"></div>
+            <div class="article-body">
+              <div id="content" class="article-content"></div>
+            </div>
+          </div>
+        </div>
+        <!-- edit form (hidden by default) -->
+        <div id="editForm" style="display: none; margin-top: 12px">
+          <label>标题<input type="text" id="editTitle" /></label>
+          <label>分类<input type="text" id="editCategory" /></label>
+          <label>内容<textarea id="editContent" rows="8"></textarea></label>
+          <div style="margin-top: 8px">
+            <button id="btnSave">保存</button>
+            <button id="btnCancel" class="secondary">取消</button>
+          </div>
+        </div>
+      </article>
+
+      <section class="card" style="margin-top: 16px">
+        <h3>评论</h3>
+        <div id="comments"></div>
+
+        <div id="commentBox" style="margin-top: 12px">
+          <label for="commentText">添加评论</label>
+          <textarea id="commentText" rows="4"></textarea>
+          <div style="margin-top: 8px">
+            <button id="btnComment">发表评论</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>简易博客 • 演示用途</footer>
+
+    <script>
+      const params = new URLSearchParams(location.search);
+      const id = params.get("id");
+      let articleData = null;
+
+      function setEditVisibility(profile) {
+        const btnEdit = document.getElementById("btnEdit");
+        const btnDelete = document.getElementById("btnDelete");
+        if (!articleData) {
+          btnEdit.style.display = "none";
+          btnDelete.style.display = "none";
+          return;
+        }
+        if (profile && profile.username === articleData.author) {
+          btnEdit.style.display = "inline";
+          btnDelete.style.display = "inline";
+        } else {
+          btnEdit.style.display = "none";
+          btnDelete.style.display = "none";
+        }
+      }
+
+      function renderAuthControls(profile) {
+        const userInfo = document.getElementById("userInfo");
+        const linkLogin = document.getElementById("linkLogin");
+        const linkLogout = document.getElementById("linkLogout");
+        const linkMessages = document.getElementById("linkMessages");
+        const linkProfile = document.getElementById("linkProfile");
+        const messageBadge = document.getElementById("messageBadge");
+        
+        if (profile) {
+          userInfo.textContent = profile.username + " (" + profile.role + ")";
+          linkLogin.style.display = "none";
+          linkLogout.style.display = "inline";
+          linkMessages.style.display = "inline";
+          linkProfile.style.display = "inline";
+          
+          // 检查未读消息
+          checkUnreadMessages(profile);
+        } else {
+          userInfo.textContent = "未登录";
+          linkLogin.style.display = "inline";
+          linkLogout.style.display = "none";
+          linkMessages.style.display = "none";
+          linkProfile.style.display = "none";
+        }
+        linkLogout.addEventListener("click", (e) => {
+          e.preventDefault();
+          logout();
+        });
+      }
+
+      async function checkUnreadMessages(profile) {
+        const token = localStorage.getItem("token");
+        if (!token) return;
+        
+        try {
+          const r = await fetch("/api/notifications", {
+            headers: { Authorization: "Bearer " + token },
+          });
+          
+          if (!r.ok) return;
+          
+          const notifications = await r.json();
+          const unreadCount = notifications.filter(n => !n.is_read).length;
+          
+          const messageBadge = document.getElementById("messageBadge");
+          if (unreadCount > 0) {
+            // 显示未读消息数量，超过99显示为99+
+            if (unreadCount > 99) {
+              messageBadge.textContent = "99+";
+            } else {
+              messageBadge.textContent = unreadCount;
+            }
+            messageBadge.style.display = "flex";
+          } else {
+            messageBadge.style.display = "none";
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      async function loadArticle() {
+        const r = await fetch("/api/articles/" + id);
+        if (!r.ok) return;
+        articleData = await r.json();
+        document.getElementById("title").textContent = articleData.title;
+        document.getElementById("author").textContent = articleData.author;
+        document.getElementById("created_at").textContent = new Date(
+          articleData.created_at
+        ).toLocaleString();
+        
+        // 只有当更新时间与创建时间不同时才显示更新时间
+        const createdAt = new Date(articleData.created_at);
+        const updatedAt = new Date(articleData.updated_at);
+        
+        // 如果更新时间与创建时间不同，则显示更新时间
+        if (updatedAt.getTime() !== createdAt.getTime()) {
+          document.getElementById("updated_info").textContent = " | 更新时间: " + updatedAt.toLocaleString();
+        }
+        
+        document.getElementById("views").textContent = articleData.views;
+        document.getElementById("content").textContent = articleData.content;
+        const imgEl = document.getElementById("articleImage");
+        if (imgEl)
+          imgEl.style.backgroundImage =
+            "url('https://picsum.photos/seed/" +
+            articleData.id +
+            "/800/480')";
+        // reflect edit visibility if profile already loaded
+        try {
+          const token = localStorage.getItem("token");
+          if (token) {
+            const rp = await fetch("/api/profile", {
+              headers: { Authorization: "Bearer " + token },
+            });
+            if (rp.ok) {
+              const p = await rp.json();
+              setEditVisibility(p);
+              renderAuthControls(p);
+            } else {
+              renderAuthControls(null);
+            }
+          } else {
+            renderAuthControls(null);
+          }
+        } catch (e) {
+          renderAuthControls(null);
+        }
+      }
+
+      document.getElementById("btnEdit").addEventListener("click", () => {
+        const form = document.getElementById("editForm");
+        document.getElementById("editTitle").value = articleData.title || "";
+        document.getElementById("editCategory").value =
+          articleData.category || "";
+        document.getElementById("editContent").value =
+          articleData.content || "";
+        form.style.display = "block";
+        window.scrollTo({ top: form.offsetTop - 40, behavior: "smooth" });
+      });
+
+      document.getElementById("btnCancel").addEventListener("click", () => {
+        document.getElementById("editForm").style.display = "none";
+      });
+
+      // 删除文章
+      document
+        .getElementById("btnDelete")
+        .addEventListener("click", async () => {
+          if (!confirm("确认删除此文章？此操作不可恢复。")) return;
+          const token = localStorage.getItem("token");
+          if (!token) return alert("请先登录");
+          try {
+            const r = await fetch("/api/articles/" + id, {
+              method: "DELETE",
+              headers: { Authorization: "Bearer " + token },
+            });
+            if (!r.ok) return alert((await r.json()).message || "删除失败");
+            alert("删除成功");
+            location.href = "/index.html";
+          } catch (e) {
+            alert("删除失败");
+          }
+        });
+
+      document
+        .getElementById("btnSave")
+        .addEventListener("click", async () => {
+          const token = localStorage.getItem("token");
+          if (!token) return alert("请先登录");
+          const title = document.getElementById("editTitle").value.trim();
+          const category = document
+            .getElementById("editCategory")
+            .value.trim();
+          const content = document.getElementById("editContent").value.trim();
+          if (!title || !content) return alert("标题或内容不能为空");
+          
+          // normal update (PUT)
+          const r = await fetch("/api/articles/" + id, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + token,
+            },
+            body: JSON.stringify({ title, content, category }),
+          });
+          if (!r.ok) {
+            const err = await r.json().catch(() => ({ message: "保存失败" }));
+            return alert(err.message || "保存失败");
+          }
+          alert("保存成功");
+          document.getElementById("editForm").style.display = "none";
+          await loadArticle();
+          loadComments();
+        });
+
+      // 构建评论树
+      function buildCommentTree(comments) {
+        const map = {};
+        const roots = [];
+        
+        // 初始化所有评论
+        comments.forEach(comment => {
+          comment.replies = [];
+          map[comment.id] = comment;
+        });
+        
+        // 构建父子关系
+        comments.forEach(comment => {
+          if (comment.parent_id) {
+            if (map[comment.parent_id]) {
+              map[comment.parent_id].replies.push(comment);
+            }
+          } else {
+            roots.push(comment);
+          }
+        });
+        
+        return roots;
+      }
+
+      // 渲染单个评论
+      function renderComment(comment, isRoot = true) {
+        const div = document.createElement("div");
+        div.className = "comment";
+        if (!isRoot) {
+          div.style.marginLeft = "20px";
+        }
+        
+        div.innerHTML = `
+          <div class="comment-header">
+            <div>
+              <span class="comment-author">${comment.username}</span>
+              ${comment.role === "作者" ? '<span class="comment-role">作者</span>' : ''}
+            </div>
+            <div class="comment-time">${new Date(comment.commented_at).toLocaleString()}</div>
+          </div>
+          <div class="comment-content">${comment.content}</div>
+          <button class="reply-btn" data-id="${comment.id}" data-author="${comment.username}">回复</button>
+          
+          <div id="reply-form-${comment.id}" class="reply-form">
+            <textarea id="reply-text-${comment.id}" rows="2" placeholder="写下你的回复..."></textarea>
+            <div style="margin-top: 6px;">
+              <button onclick="submitReply(${comment.id})">提交回复</button>
+              <button class="secondary" onclick="cancelReply(${comment.id})">取消</button>
+            </div>
+          </div>
+        `;
+        
+        // 渲染回复
+        if (comment.replies && comment.replies.length > 0) {
+          const repliesContainer = document.createElement("div");
+          comment.replies.forEach(reply => {
+            repliesContainer.appendChild(renderComment(reply, false));
+          });
+          div.appendChild(repliesContainer);
+        }
+        
+        return div;
+      }
+
+      // 提交回复
+      async function submitReply(parentId) {
+        const token = localStorage.getItem("token");
+        if (!token) return alert("请先登录");
+        
+        const content = document.getElementById(`reply-text-${parentId}`).value.trim();
+        if (!content) return alert("回复内容不能为空");
+        
+        try {
+          const r = await fetch("/api/comments", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + token,
+            },
+            body: JSON.stringify({ article_id: id, content, parent_id: parentId }),
+          });
+          
+          if (!r.ok) {
+            const error = await r.json();
+            return alert(error.message || "回复失败");
+          }
+          
+          document.getElementById(`reply-text-${parentId}`).value = "";
+          document.getElementById(`reply-form-${parentId}`).style.display = "none";
+          loadComments();
+        } catch (e) {
+          alert("回复失败");
+        }
+      }
+
+      // 取消回复
+      function cancelReply(parentId) {
+        document.getElementById(`reply-form-${parentId}`).style.display = "none";
+      }
+
+      async function loadComments() {
+        const r = await fetch("/api/articles/" + id + "/comments");
+        const list = await r.json();
+        const container = document.getElementById("comments");
+        container.innerHTML = "";
+        
+        // 构建评论树并渲染
+        const tree = buildCommentTree(list);
+        tree.forEach(comment => {
+          container.appendChild(renderComment(comment));
+        });
+        
+        // 绑定回复按钮事件
+        document.querySelectorAll(".reply-btn").forEach(btn => {
+          btn.addEventListener("click", function() {
+            const commentId = this.getAttribute("data-id");
+            const author = this.getAttribute("data-author");
+            
+            // 隐藏所有回复表单
+            document.querySelectorAll(".reply-form").forEach(form => {
+              form.style.display = "none";
+            });
+            
+            // 显示对应的回复表单
+            const form = document.getElementById(`reply-form-${commentId}`);
+            form.style.display = "block";
+            
+            // 在文本框中添加@用户名
+            const textarea = document.getElementById(`reply-text-${commentId}`);
+            textarea.placeholder = `回复 @${author}:`;
+            textarea.focus();
+          });
+        });
+      }
+
+      document
+        .getElementById("btnComment")
+        .addEventListener("click", async () => {
+          const token = localStorage.getItem("token");
+          if (!token) return alert("请先登录");
+          const content = document.getElementById("commentText").value.trim();
+          if (!content) return alert("评论为空");
+          const r = await fetch("/api/comments", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + token,
+            },
+            body: JSON.stringify({ article_id: id, content }),
+          });
+          if (!r.ok) return alert((await r.json()).message || "发表评论失败");
+          document.getElementById("commentText").value = "";
+          loadComments();
+        });
+
+      function logout() {
+        localStorage.removeItem("token");
+        location.reload();
+      }
+
+      loadArticle();
+      loadComments();
+
+      // 定期检查未读消息
+      setInterval(async () => {
+        const token = localStorage.getItem("token");
+        if (token) {
+          try {
+            const rp = await fetch("/api/profile", {
+              headers: { Authorization: "Bearer " + token },
+            });
+            if (rp.ok) {
+              const p = await rp.json();
+              renderAuthControls(p);
+            } else {
+              renderAuthControls(null);
+            }
+          } catch (e) {
+            console.error(e);
+            renderAuthControls(null);
+          }
+        } else {
+          renderAuthControls(null);
+        }
+      }, 30000); // 每30秒检查一次
+    </script>
+  </body>
+</html>
