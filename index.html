@@ -97,7 +97,6 @@ a:hover{
     font-size:15px;
     color:#444;
 }
-
 /* ==========图片预览弹窗样式========== */
 .image-modal{
     position:fixed;
@@ -151,12 +150,8 @@ a:hover{
 .modal-next{
     right:-60px;
 }
-
-/*手机适配*/
+/*手机适配：只修改边距，**不再修改九宫格列数，保持3列** */
 @media (max-width:600px){
-    .img-grid{
-        grid-template-columns: repeat(2,1fr);
-    }
     body{padding:15px;}
     .modal-prev{left:-32px;font-size:26px;width:36px;height:36px;}
     .modal-next{right:-32px;font-size:26px;width:36px;height:36px;}
