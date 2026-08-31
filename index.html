@@ -42,54 +42,6 @@ h1{
     line-height:1.7;
     margin-bottom:20px;
 }
-/*视频容器【已修改：固定高度 + 开启相对定位（遮罩层生效必备）】*/
-.video-wrap{
-    width:100%;
-    height:400px;
-    margin-bottom:22px;
-    border-radius:8px;
-    overflow:hidden;
-    background:#000000;
-    position: relative;
-}
-.video-wrap video{
-    width:100%;
-    height:100%;
-    object-fit:contain;
-    background:#000;
-}
-.video-tip{
-    font-size:14px;
-    color:#888;
-    margin:6px 0 8px 0;
-}
-/* 视频封面遮罩层 防黑屏 */
-.video-mask{
-    position:absolute;
-    top: 30px;
-    left:0;
-    width:100%;
-    height:calc(100% - 30px);
-    background-size: cover;
-    background-position:center;
-    background-repeat:no-repeat;
-    cursor:pointer;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    z-index: 2;
-}
-.play-btn{
-    font-size:60px;
-    color:white;
-    background:rgba(0,0,0,0.5);
-    border-radius:50%;
-    width:80px;
-    height:80px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-}
 /*九宫格图片容器*/
 .grid-title{
     font-weight:bold;
@@ -106,6 +58,7 @@ h1{
     border-radius:6px;
     overflow:hidden;
     background:#eee;
+    cursor:pointer;
 }
 .img-grid .pic img{
     width:100%;
@@ -119,7 +72,6 @@ a{
 a:hover{
     text-decoration:underline;
 }
-
 /*分页按钮样式*/
 .pagination{
     display:flex;
@@ -146,198 +98,220 @@ a:hover{
     color:#444;
 }
 
+/* ==========图片预览弹窗样式========== */
+.image-modal{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100vw;
+    height:100vh;
+    background:rgba(0,0,0,0.85);
+    z-index:9999;
+    display:none;
+    align-items:center;
+    justify-content:center;
+}
+.image-modal-content{
+    position:relative;
+    max-width:90%;
+    max-height:90vh;
+}
+.image-modal-content img{
+    max-width:100%;
+    max-height:85vh;
+    object-fit:contain;
+}
+.modal-close{
+    position:absolute;
+    top:-40px;
+    right:0;
+    color:#fff;
+    font-size:32px;
+    cursor:pointer;
+}
+.modal-prev,.modal-next{
+    position:absolute;
+    top:50%;
+    transform:translateY(-50%);
+    color:#fff;
+    font-size:40px;
+    background:rgba(255,255,255,0.15);
+    width:48px;
+    height:48px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:50%;
+    cursor:pointer;
+    user-select:none;
+}
+.modal-prev{
+    left:-60px;
+}
+.modal-next{
+    right:-60px;
+}
+
 /*手机适配*/
 @media (max-width:600px){
     .img-grid{
         grid-template-columns: repeat(2,1fr);
     }
     body{padding:15px;}
-    /*移动端视频固定高度缩小为220px*/
-    .video-wrap{
-        height:220px;
-    }
+    .modal-prev{left:-32px;font-size:26px;width:36px;height:36px;}
+    .modal-next{right:-32px;font-size:26px;width:36px;height:36px;}
 }
 </style>
 </head>
 <body>
     <h1> 个人项目作品集</h1>
-
 <div id="project-list">
    <!-- ==========项目1 瑞成家政服务预约平台 ========== -->
     <div class="project-card">
-        <h2>项目一：瑞成家政服务预约平台</h2>
-        <div class="tech-stack">技术栈：SpringBoot2.7、MySQL8.0、Redis、JWT、Nginx</div>
-        <p class="desc">
-            基于SpringBoot开发的家政预约管理系统，包含用户端、服务人员端、管理后台；实现服务下单、订单状态流转、服务人员资质审核、评价管理等完整业务。
-        </p>
-        <p>源码地址：<a href="https://pxh-qw.github.io/portfolio/project-1/">Github仓库链接</a></p>
-        <!-- 视频播放区【强化版：强制封面，不会黑屏】 -->
-        <div class="video-wrap">
-            <div class="video-tip">📽️ 项目演示视频</div>
-            <video controls preload="metadata">
-                <source src='project1/基于SpringBoot的瑞成家政服务预约平台的设计与实现潘晓慧毕业设计成果视频.mp4' type="video/mp4">
-                您浏览器不支持视频播放
-            </video>
-            <div class="video-mask" onclick="this.style.display='none';this.previousElementSibling.play()" style="background-image:url('project1/video-cover.jpg')">
-                <span class="play-btn">▶</span>
-            </div>
-        </div>
-        <!-- 九宫格截图区 -->
-        <div class="grid-title">🖼️ 项目截图</div>
-        <div class="img-grid">
-            <div class="pic"><img src='project1/101-首页轮播图.png' alt="截图1"></div>
-            <div class="pic"><img src='project1/105-全部服务页展示.png' alt="截图2"></div>
-            <div class="pic"><img src='project1/106-联系我们页展示1.png' alt="截图3"></div>
-            <div class="pic"><img src='project1/107-服务标准页展示.png' alt="截图4"></div>
-            <div class="pic"><img src='project1/108-注册模态框展示.png' alt="截图5"></div>
-            <div class="pic"><img src='project1/201-管理员-运营管理中心页.png' alt="截图6"></div>
-            <div class="pic"><img src='project1/209-管理员-资质审核-实名认证审核.png' alt="截图7"></div>
-            <div class="pic"><img src='project1/210-管理员-资质审核-实名认证审核详情页.png' alt="截图8"></div>
-            <div class="pic"><img src='project1/403-雇主-预约详情-家政人员详情.png' alt="截图9"></div>
-        </div>
-    </div>
-    
+	        <h2>项目一：瑞成家政服务预约平台</h2>
+	        <div class="tech-stack">技术栈：SpringBoot2.7、MySQL8.0、Redis、JWT、Nginx</div>
+	        <p class="desc">
+	            本项目面向家政服务业务，分为普通用户、家政服务人员、后台管理员三个角色。用户可以浏览家政服务、在线下单预约；服务人员接收订单处理服务；管理员完成服务人员资质实名认证审核、订单管理、评价管理。使用Redis缓存热门服务数据提升访问速度，JWT实现无状态登录鉴权。难点在于设计订单多状态流转逻辑，处理多人同时预约带来的并发冲突，同时完成权限精细化控制。
+	        </p>
+	        <p>源码地址：<a href="https://github.com/pxh-qw/portfolio/tree/main/project1" target="_blank">Github仓库链接</a></p>
+	        <!-- 九宫格截图区 -->
+	        <div class="grid-title">🖼️ 项目截图</div>
+	        <div class="img-grid">
+	            <div class="pic"><img src='project1/101-首页轮播图.png' alt="截图1"></div>
+	            <div class="pic"><img src='project1/105-全部服务页展示.png' alt="截图2"></div>
+	            <div class="pic"><img src='project1/106-联系我们页展示1.png' alt="截图3"></div>
+	            <div class="pic"><img src='project1/107-服务标准页展示.png' alt="截图4"></div>
+	            <div class="pic"><img src='project1/108-注册模态框展示.png' alt="截图5"></div>
+	            <div class="pic"><img src='project1/201-管理员-运营管理中心页.png' alt="截图6"></div>
+	            <div class="pic"><img src='project1/209-管理员-资质审核-实名认证审核.png' alt="截图7"></div>
+	            <div class="pic"><img src='project1/210-管理员-资质审核-实名认证审核详情页.png' alt="截图8"></div>
+	            <div class="pic"><img src='project1/403-雇主-预约详情-家政人员详情.png' alt="截图9"></div>
+	        </div>
+	    </div>
+
    <!-- ==========项目2：电影影评网站 ========== -->
-<div class="project-card">
-    <h2>项目二：电影影评网站</h2>
-    <div class="tech-stack">技术栈：填写项目使用的技术</div>
-    <p class="desc">项目功能、实现思路、难点描述</p>
-    <p>源码地址：<a href="https://pxh-qw.github.io/portfolio/project-2/">Github仓库链接</a></p>
-    <div class="video-wrap">
-        <div class="video-tip">📽️ 项目演示视频</div>
-        <video controls preload="metadata">
-            <source src='project2/3.电影影评网站演示视频.mp4' type="video/mp4">
-            您浏览器不支持视频播放
-        </video>
-        <div class="video-mask" onclick="this.style.display='none';this.previousElementSibling.play()" style="background-image:url('project2/video-cover.jpg')">
-            <span class="play-btn">▶</span>
-        </div>
-    </div>
-    <div class="grid-title">🖼️ 项目截图</div>
-    <div class="img-grid">
-        <div class="pic"><img src='project2/1.1注册页.png' alt="截图1"></div>
-        <div class="pic"><img src='project2/1.2注册成功页.png' alt="截图2"></div>
-        <div class="pic"><img src='project2/2.1用户登陆页.png' alt="截图3"></div>
-        <div class="pic"><img src='project2/3.1首页-显示登录成功及轮播图.png' alt="截图4"></div>
-        <div class="pic"><img src='project2/3.2首页-电影推荐.png' alt="截图5"></div>
-        <div class="pic"><img src='project2/4.1电影列表页.png' alt="截图6"></div>
-        <div class="pic"><img src='project2/5.1电影详情页.png' alt="截图7"></div>
-        <div class="pic"><img src='project2/5.2电影详情页评论功能.png' alt="截图8"></div>
-        <div class="pic"><img src='project2/6.1退出登录.png' alt="截图9"></div>
-    </div>
-</div>
-<!-- ==========项目3：微信小程序的天气预报系统 ========== -->
-<div class="project-card">
-    <h2>项目三：微信小程序的天气预报系统</h2>
-    <div class="tech-stack">技术栈：填写项目使用的技术</div>
-    <p class="desc">项目功能、实现思路、难点描述</p>
-    <p>源码地址：<a href="https://pxh-qw.github.io/portfolio/project-3/">Github仓库链接</a></p>
-    <div class="video-wrap">
-        <div class="video-tip">📽️ 项目演示视频</div>
-        <video controls preload="metadata">
-            <source src='project3/微信小程序的天气预报系统视频介绍.mp4' type="video/mp4">
-            您浏览器不支持视频播放
-        </video>
-        <div class="video-mask" onclick="this.style.display='none';this.previousElementSibling.play()" style="background-image:url('project3/video-cover.jpg')">
-            <span class="play-btn">▶</span>
-        </div>
-    </div>
-</div>
-<!-- ==========项目4：UI人机界面设计 ========== -->
-<div class="project-card">
-    <h2>项目四：UI人机界面设计</h2>
-    <div class="tech-stack">技术栈：填写项目使用的技术</div>
-    <p class="desc">项目功能、实现思路、难点描述</p>
-    <p>源码地址：<a href="https://pxh-qw.github.io/portfolio/project-4/">Github仓库链接</a></p>
-    <div class="grid-title">🖼️ 项目截图</div>
-    <div class="img-grid">
-        <div class="pic"><img src='project4/1.进入页.jpeg' alt="截图1"></div>
-        <div class="pic"><img src='project4/2.首页.jpeg' alt="截图2"></div>
-        <div class="pic"><img src='project4/3.陪诊.jpeg' alt="截图3"></div>
-        <div class="pic"><img src='project4/4.科普号.jpeg' alt="截图4"></div>
-        <div class="pic"><img src='project4/5.知识.jpeg' alt="截图5"></div>
-        <div class="pic"><img src='project4/6.我的.jpeg' alt="截图6"></div>
-        <div class="pic"><img src='project4/7.医路通APP产品信息架构图.png' alt="截图7"></div>
-    </div>
-</div>
-<!-- ==========项目5：校园网页制作 ========== -->
-<div class="project-card">
-    <h2>项目五：校园网页制作</h2>
-    <div class="tech-stack">技术栈：填写项目使用的技术</div>
-    <p class="desc">项目功能、实现思路、难点描述</p>
-    <p>源码地址：<a href="https://pxh-qw.github.io/portfolio/project-5/">Github仓库链接</a></p>
-    <div class="grid-title">🖼️ 项目截图</div>
-    <div class="img-grid">
-        <div class="pic"><img src='project5/1.1首页页眉.png' alt="截图1"></div>
-        <div class="pic"><img src='project5/1.2校园简介.png' alt="截图2"></div>
-        <div class="pic"><img src='project5/1.3页脚.png' alt="截图3"></div>
-        <div class="pic"><img src='project5/2.1活动介绍.png' alt="截图4"></div>
-        <div class="pic"><img src='project5/2.2学生风采.png' alt="截图5"></div>
-        <div class="pic"><img src='project5/2.3css页脚.png' alt="截图6"></div>
-        <div class="pic"><img src='project5/4.1校园景色.png' alt="截图7"></div>
-        <div class="pic"><img src='project5/5.1工商社团.png' alt="截图8"></div>
-        <div class="pic"><img src='project5/6.1联系我们.png' alt="截图9"></div>
-    </div>
-</div>
- <!-- ==========项目6 简易学生成绩管理系统 ========== -->
-    <div class="project-card">
-        <h2>项目六：简易学生成绩管理系统</h2>
-        <div class="tech-stack">技术栈：</div>
-        <p class="desc">
-            项目功能、实现思路、难点描述
-        </p>
-        <p>源码地址：<a href="https://pxh-qw.github.io/portfolio/project-6/">Github仓库链接</a></p>
-        <div class="video-wrap">
-            <div class="video-tip">📽️ 项目演示视频</div>
-            <video controls preload="metadata">
-                <source src='project6/视频展示.mp4' type="video/mp4">
-                您浏览器不支持视频播放
-            </video>
-            <div class="video-mask" onclick="this.style.display='none';this.previousElementSibling.play()" style="background-image:url('project6/video-cover.jpg')">
-                <span class="play-btn">▶</span>
-            </div>
-        </div>
-    </div>
-    
- <!-- ==========项目7：图书馆网页制作 ========== -->
-<div class="project-card">
-    <h2>项目七：图书馆网页制作</h2>
-    <div class="tech-stack">技术栈：填写项目使用的技术</div>
-    <p class="desc">项目功能、实现思路、难点描述</p>
-    <p>源码地址：<a href="https://pxh-qw.github.io/portfolio/project-7/">Github仓库链接</a></p>
-    <div class="grid-title">🖼️ 项目截图</div>
-    <div class="img-grid">
-        <div class="pic"><img src='project7/1.1智慧图书馆首页.png' alt="截图1"></div>
-        <div class="pic"><img src='project7/1.2服务介绍.png' alt="截图2"></div>
-        <div class="pic"><img src='project7/1.3图为捐赠.png' alt="截图3"></div>
-        <div class="pic"><img src='project7/2.1图书借阅.png' alt="截图4"></div>
-        <div class="pic"><img src='project7/3.1座位预约.png' alt="截图5"></div>
-        <div class="pic"><img src='project7/4.1餐饮购买.png' alt="截图6"></div>
-    </div>
-</div>
+	<div class="project-card">
+	    <h2>项目二：电影影评网站</h2>
+	    <div class="tech-stack">技术栈：SpringBoot、MyBatis‑Plus、MySQL、Thymeleaf、jQuery</div>
+	    <p class="desc">
+	        实现电影资讯展示、电影分类浏览、电影详情查看、用户注册登录、影评发布与回复功能。首页展示轮播图与电影推荐列表，用户可以针对影片发表评论。后端完成用户权限控制，对评论内容做简单敏感词过滤。难点在于关联多表查询电影与评论数据，处理评论分页展示，保证页面加载速度。
+	    </p>
+	    <p>源码地址：<a href="https://github.com/pxh-qw/portfolio/tree/main/project2" target="_blank">Github仓库链接</a></p>
+
+	    <div class="grid-title">🖼️ 项目截图</div>
+	    <div class="img-grid">
+	        <div class="pic"><img src='project2/1.1注册页.png' alt="截图1"></div>
+	        <div class="pic"><img src='project2/1.2注册成功页.png' alt="截图2"></div>
+	        <div class="pic"><img src='project2/2.1用户登陆页.png' alt="截图3"></div>
+	        <div class="pic"><img src='project2/3.1首页-显示登录成功及轮播图.png' alt="截图4"></div>
+	        <div class="pic"><img src='project2/3.2首页-电影推荐.png' alt="截图5"></div>
+	        <div class="pic"><img src='project2/4.1电影列表页.png' alt="截图6"></div>
+	        <div class="pic"><img src='project2/5.1电影详情页.png' alt="截图7"></div>
+	        <div class="pic"><img src='project2/5.2电影详情页评论功能.png' alt="截图8"></div>
+	        <div class="pic"><img src='project2/6.1退出登录.png' alt="截图9"></div>
+	    </div>
+
+	</div>
+	<!-- ==========项目3：微信小程序的天气预报系统 ========== -->
+	<div class="project-card">
+	    <h2>项目三：微信小程序的天气预报系统</h2>
+	    <div class="tech-stack">技术栈：微信小程序原生、JavaScript、天气第三方API</div>
+	    <p class="desc">
+	        基于微信小程序开发，调用公开天气API获取实时天气、未来多日预报。支持定位获取本地天气，也支持手动切换城市查看天气信息；页面展示温度、湿度、风力、天气状况图标。难点在于小程序网络请求跨域处理，适配不同手机尺寸，处理API接口限流、网络异常容错。
+	    </p>
+	    <p>源码地址：<a href="https://github.com/pxh-qw/portfolio/tree/main/project3" target="_blank">Github仓库链接</a></p>
+
+	</div>
+
+	<!-- ==========项目4：UI人机界面设计 ========== -->
+	<div class="project-card">
+	    <h2>项目四：UI人机界面设计</h2>
+	    <div class="tech-stack">技术栈：Figma、Axure，产品原型设计、UI界面设计</div>
+	    <p class="desc">
+	        医路通医疗APP原型与UI设计项目，完成产品信息架构梳理，输出整套移动端页面原型，包含启动页、首页、陪诊服务、科普资讯、个人中心等页面。遵循移动端交互规范，完成配色、组件、页面布局设计。难点在于梳理业务流程，兼顾美观与操作易用性，统一整套APP设计规范。
+	    </p>
+	    <p>源码地址：<a href="https://github.com/pxh-qw/portfolio/tree/main/project4" target="_blank">Github仓库链接</a></p>
+	    <div class="grid-title">🖼️ 项目截图</div>
+	    <div class="img-grid">
+	        <div class="pic"><img src='project4/1.进入页.jpeg' alt="截图1"></div>
+	        <div class="pic"><img src='project4/2.首页.jpeg' alt="截图2"></div>
+	        <div class="pic"><img src='project4/3.陪诊.jpeg' alt="截图3"></div>
+	        <div class="pic"><img src='project4/4.科普号.jpeg' alt="截图4"></div>
+	        <div class="pic"><img src='project4/5.知识.jpeg' alt="截图5"></div>
+	        <div class="pic"><img src='project4/6.我的.jpeg' alt="截图6"></div>
+	        <div class="pic"><img src='project4/7.医路通APP产品信息架构图.png' alt="截图7"></div>
+	    </div>
+	</div>
+
+	<!-- ==========项目5：校园网页制作 ========== -->
+	<div class="project-card">
+	    <h2>项目五：校园网页制作</h2>
+	    <div class="tech-stack">技术栈：HTML、CSS、JavaScript</div>
+	    <p class="desc">
+	        静态校园展示网站，实现校园简介、社团风采、校园活动、校园风景、联系我们等模块。使用CSS完成页面布局，实现轮播、简单交互效果。页面区分页眉主体页脚，完成多页面之间跳转。难点是实现页面布局兼容，统一全站样式，处理图片排版。
+	    </p>
+	    <p>源码地址：<a href="https://github.com/pxh-qw/portfolio/tree/main/project5" target="_blank">Github仓库链接</a></p>
+	    <div class="grid-title">🖼️ 项目截图</div>
+	    <div class="img-grid">
+	        <div class="pic"><img src='project5/1.1首页页眉.png' alt="截图1"></div>
+	        <div class="pic"><img src='project5/1.2校园简介.png' alt="截图2"></div>
+	        <div class="pic"><img src='project5/1.3页脚.png' alt="截图3"></div>
+	        <div class="pic"><img src='project5/2.1活动介绍.png' alt="截图4"></div>
+	        <div class="pic"><img src='project5/2.2学生风采.png' alt="截图5"></div>
+	        <div class="pic"><img src='project5/2.3css页脚.png' alt="截图6"></div>
+	        <div class="pic"><img src='project5/4.1校园景色.png' alt="截图7"></div>
+	        <div class="pic"><img src='project5/5.1工商社团.png' alt="截图8"></div>
+	        <div class="pic"><img src='project5/6.1联系我们.png' alt="截图9"></div>
+	    </div>
+	</div>
+
+	<!-- ==========项目6 简易学生成绩管理系统 ========== -->
+	<div class="project-card">
+	        <h2>项目六：简易学生成绩管理系统</h2>
+	        <div class="tech-stack">技术栈：SpringBoot、MyBatis、MySQL、Bootstrap</div>
+	        <p class="desc">
+	            面向教师管理员的成绩后台管理系统，实现学生信息录入、课程管理、成绩录入、成绩查询、成绩导出。管理员可以对学生数据进行增删改查，按条件筛选学生成绩。难点在于表单校验、批量导入学生成绩，处理数据库多表关联查询。
+	        </p>
+	        <p>源码地址：<a href="https://github.com/pxh-qw/portfolio/tree/main/project6" target="_blank">Github仓库链接</a></p>
+
+	</div>
+
+
+	<!-- ==========项目7：图书馆网页制作 ========== -->
+	<div class="project-card">
+	    <h2>项目七：图书馆网页制作</h2>
+	    <div class="tech-stack">技术栈：HTML、CSS、JavaScript</div>
+	    <p class="desc">
+	        智慧图书馆静态展示网站，包含图书馆介绍、图书借阅展示、座位预约、图书捐赠、餐饮服务等模块。完成多页面布局，实现图片展示、简单交互效果。难点是页面模块化布局，统一全站样式，处理图片与文字排版适配。
+	    </p>
+	    <p>源码地址：<a href="https://github.com/pxh-qw/portfolio/tree/main/project7" target="_blank">Github仓库链接</a></p>
+	    <div class="grid-title">🖼️ 项目截图</div>
+	    <div class="img-grid">
+	        <div class="pic"><img src='project7/1.1智慧图书馆首页.png' alt="截图1"></div>
+	        <div class="pic"><img src='project7/1.2服务介绍.png' alt="截图2"></div>
+	        <div class="pic"><img src='project7/1.3图为捐赠.png' alt="截图3"></div>
+	        <div class="pic"><img src='project7/2.1图书借阅.png' alt="截图4"></div>
+	        <div class="pic"><img src='project7/3.1座位预约.png' alt="截图5"></div>
+	        <div class="pic"><img src='project7/4.1餐饮购买.png' alt="截图6"></div>
+	    </div>
+	</div>
  <!-- ==========项目8：高校教学管理平台 ========== -->
 <div class="project-card">
     <h2>项目八：高校教学管理平台</h2>
-    <div class="tech-stack">技术栈：填写项目使用的技术</div>
-    <p class="desc">项目功能、实现思路、难点描述</p>
-    <p>源码地址：<a href="https://pxh-qw.github.io/portfolio/project-8/">Github仓库链接</a></p>
+    <div class="tech-stack">技术栈：SpringBoot、MySQL、MyBatis‑Plus、Vue2</div>
+    <p class="desc">
+        面向高校的教学管理平台，分为管理员、教师、学生三种角色。管理员维护班级、课程、教师学生账号；教师完成课程发布、成绩录入；学生选课、查看课程与成绩。实现选课业务逻辑，处理选课人数上限冲突，完成基于角色的权限控制。难点是选课并发控制，多角色权限隔离。
+    </p>
+    <p>源码地址：<a href="https://github.com/pxh-qw/portfolio/tree/main/project8" target="_blank">Github仓库链接</a></p>
 </div>
    <!-- ==========项目9：简易微博 ========== -->
 <div class="project-card">
     <h2>项目九：简易微博</h2>
-    <div class="tech-stack">技术栈：填写项目使用的技术</div>
-    <p class="desc">项目功能、实现思路、难点描述</p>
-    <p>源码地址：<a href="https://pxh-qw.github.io/portfolio/project-9/">Github仓库链接</a></p>
-    <div class="video-wrap">
-        <div class="video-tip">📽️ 项目演示视频</div>
-        <video controls preload="metadata">
-            <source src='project9/4.简易微博介绍视频.mp4' type="video/mp4">
-            您浏览器不支持视频播放
-        </video>
-        <div class="video-mask" onclick="this.style.display='none';this.previousElementSibling.play()" style="background-image:url('project9/video-cover.jpg')">
-            <span class="play-btn">▶</span>
-        </div>
-    </div>
+    <div class="tech-stack">技术栈：SpringBoot、MySQL、MyBatis‑Plus、Thymeleaf</div>
+    <p class="desc">
+        简易社交微博系统，支持用户注册登录、发布动态、编辑删除博文，博文评论回复，博文搜索功能；后台管理员可以对新注册用户进行审批，管理全部博文。难点在于博文列表分页查询，评论回复嵌套展示，用户权限控制。
+    </p>
+    <p>源码地址：<a href="https://github.com/pxh-qw/portfolio/tree/main/project9" target="_blank">Github仓库链接</a></p>
     <div class="grid-title">🖼️ 项目截图</div>
     <div class="img-grid">
         <div class="pic"><img src='project9/5.1.2.前端页面_登录页面(页面) .png' alt="截图1"></div>
@@ -354,21 +328,21 @@ a:hover{
  <!-- ==========项目10 健身房会员管理系统 ========== -->
     <div class="project-card">
         <h2>项目十：健身房会员管理系统</h2>
-        <div class="tech-stack">技术栈：</div>
+        <div class="tech-stack">技术栈：SpringBoot、MySQL、MyBatis、Bootstrap</div>
         <p class="desc">
-            项目功能、实现思路、难点描述
+            健身房后台管理系统，管理员维护会员信息、会员卡类型、会员充值续费记录；记录教练信息、课程信息，实现会员课程预约管理。完成会员数据增删改查、数据统计展示。难点在于会员卡有效期计算，处理会员续费业务逻辑，表单数据校验。
         </p>
-        <p>源码地址：<a href="https://pxh-qw.github.io/portfolio/project-10/">Github仓库链接</a></p>
-        <div class="video-wrap">
-            <div class="video-tip">📽️ 项目演示视频</div>
-            <video controls preload="metadata">
-                <source src='project10/健身房会员管理系统演示视频.mp4' type="video/mp4">
-                您浏览器不支持视频播放
-            </video>
-            <div class="video-mask" onclick="this.style.display='none';this.previousElementSibling.play()" style="background-image:url('project10/video-cover.jpg')">
-                <span class="play-btn">▶</span>
-            </div>
-        </div>
+        <p>源码地址：<a href="https://github.com/pxh-qw/portfolio/tree/main/project10" target="_blank">Github仓库链接</a></p>
+    </div>
+</div>
+
+<!--图片预览弹窗DOM-->
+<div class="image-modal" id="imgModal">
+    <div class="image-modal-content">
+        <span class="modal-close" id="modalClose">×</span>
+        <span class="modal-prev" id="modalPrev">‹</span>
+        <img id="modalImg" src="" alt="大图预览">
+        <span class="modal-next" id="modalNext">›</span>
     </div>
 </div>
 
@@ -385,7 +359,6 @@ const pageSize = 3;
 let currentPage = 1;
 const cards = Array.from(document.querySelectorAll('.project-card'));
 const totalPage = Math.ceil(cards.length / pageSize);
-
 function renderPage(){
     //全部隐藏
     cards.forEach(card=>card.style.display='none');
@@ -399,7 +372,6 @@ function renderPage(){
     document.getElementById('prevBtn').disabled = currentPage === 1;
     document.getElementById('nextBtn').disabled = currentPage === totalPage;
 }
-
 document.getElementById('prevBtn').addEventListener('click',()=>{
     if(currentPage>1){
         currentPage--;
@@ -414,7 +386,54 @@ document.getElementById('nextBtn').addEventListener('click',()=>{
 })
 //初始化渲染第一页
 renderPage();
-</script>
 
+
+// =========图片预览JS==========
+const modal = document.getElementById('imgModal');
+const modalImg = document.getElementById('modalImg');
+const modalClose = document.getElementById('modalClose');
+const modalPrev = document.getElementById('modalPrev');
+const modalNext = document.getElementById('modalNext');
+
+let currentImgList = [];
+let currentIndex = 0;
+
+//点击九宫格图片
+document.querySelectorAll('.img-grid .pic img').forEach(img=>{
+    img.addEventListener('click',function(){
+        //取当前项目卡片下所有图片
+        const parentGrid = this.closest('.img-grid');
+        currentImgList = Array.from(parentGrid.querySelectorAll('img'));
+        currentIndex = currentImgList.indexOf(this);
+        showModal();
+    })
+})
+
+function showModal(){
+    modal.style.display = 'flex';
+    modalImg.src = currentImgList[currentIndex].src;
+}
+function closeModal(){
+    modal.style.display = 'none';
+}
+function prevImage(){
+    currentIndex --;
+    if(currentIndex < 0) currentIndex = currentImgList.length -1;
+    modalImg.src = currentImgList[currentIndex].src;
+}
+function nextImage(){
+    currentIndex ++;
+    if(currentIndex >= currentImgList.length) currentIndex = 0;
+    modalImg.src = currentImgList[currentIndex].src;
+}
+
+modalClose.addEventListener('click',closeModal);
+modalPrev.addEventListener('click',prevImage);
+modalNext.addEventListener('click',nextImage);
+//点击遮罩关闭
+modal.addEventListener('click',(e)=>{
+    if(e.target === modal) closeModal();
+})
+</script>
 </body>
 </html>
